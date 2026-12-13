@@ -2,3 +2,6 @@
 /astroneerd
 next-session.md
 NEXT-SESSION.md
+
+# Keep generated console patches out of the service.
+*.ips
