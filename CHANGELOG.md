@@ -1,5 +1,9 @@
 # Changelog — astroneer
 
+## v0.2.3 — 2026-12-14
+
+- Handle termination during service restarts. Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+
 ## v0.2.0 — 2026-11-02
 
 - Release workflow publishing to ghcr.io; replaces the hand-built production image.

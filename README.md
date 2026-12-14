@@ -42,3 +42,9 @@ GOWORK=off go build -o astroneerd ./cmd/astroneerd
 ## Licence
 
 AGPL-3.0-only. See [LICENSE](LICENSE).
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+Check the service logs before retrying interrupted writes.

@@ -36,15 +36,17 @@ type Config struct {
 }
 
 func main() {
+	listeners := newHTTPGroup()
+	defer listeners.stop()
 	cfg := loadFlags()
 	s := &server{cfg: cfg, playfab: newPlayFabStub(cfg)}
 
-	go func() {
+	{
 		h := http.NewServeMux()
 		h.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok\n") })
 		log.Printf("[astroneer] health on %s", cfg.HealthAddr)
-		log.Fatal(http.ListenAndServe(cfg.HealthAddr, h))
-	}()
+		listeners.listen(&http.Server{Addr: cfg.HealthAddr, Handler: h})
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok\n") })
@@ -55,7 +57,8 @@ func main() {
 	mux.Handle("/Client/", s.playfab)
 	mux.Handle("/Authentication/", s.playfab)
 	log.Printf("[astroneer] serving HTTP on %s (title %s, nex %s:%s)", cfg.Addr, cfg.TitleID, cfg.NexHost, cfg.NexBase)
-	log.Fatal(http.ListenAndServe(cfg.Addr, mux))
+	listeners.listen(&http.Server{Addr: cfg.Addr, Handler: mux})
+	listeners.wait()
 }
 
 type server struct {
