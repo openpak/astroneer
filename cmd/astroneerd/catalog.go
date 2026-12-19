@@ -39,11 +39,24 @@ func loadAstroCatalog() *astroCatalog {
 		items: entries,
 		byID:  make(map[string]*astroCatalogEntry, len(entries)),
 	}
+	featuredBGs := []string{
+		"feature_bg_terran",
+		"feature_bg_calidor",
+		"feature_bg_glacio",
+		"feature_bg_desolo_dark",
+		"feature_bg_stars",
+	}
+	bundleIdx := 0
 	for i := range c.items {
 		e := &c.items[i]
 		m := map[string]string{"AssetPath": e.AssetPath}
-		if e.FeaturedBackground != "" {
-			m["FeaturedBackground"] = e.FeaturedBackground
+		bg := e.FeaturedBackground
+		if bg == "" && e.ItemClass == "bundle" {
+			bg = featuredBGs[bundleIdx%len(featuredBGs)]
+			bundleIdx++
+		}
+		if bg != "" {
+			m["FeaturedBackground"] = bg
 		}
 		e.customDataMap = m
 		raw, _ := json.Marshal(m)
@@ -81,8 +94,36 @@ func (c *astroCatalog) buildPlayFabCatalog(catVer string, livePrices map[string]
 			"IsTradable":            false,
 			"IsLimitedEdition":      false,
 		}
-		if len(e.Tags) > 0 {
-			item["Tags"] = e.Tags
+		// EXO Outfitters filters every store tab by CatalogItem.Tags
+		// (e.g. "suit", "emote", "palette", "hat", "mask", "visor", "featured").
+		// Tag every item with its category and include all bundles + featured
+		// items under "featured" so every bundle is browseable in-game.
+		tags := make([]string, 0, len(e.Tags)+3)
+		hasTag := func(want string) bool {
+			for _, t := range tags {
+				if t == want {
+					return true
+				}
+			}
+			return false
+		}
+		addTag := func(t string) {
+			if t != "" && !hasTag(t) {
+				tags = append(tags, t)
+			}
+		}
+		addTag(e.ItemClass)
+		if e.ItemClass == "bundle" {
+			addTag("featured")
+		}
+		for _, t := range e.Tags {
+			addTag(t)
+			if t == "TAG_Featured" {
+				addTag("featured")
+			}
+		}
+		if len(tags) > 0 {
+			item["Tags"] = tags
 		}
 		if len(e.BundledItems) > 0 {
 			item["Bundle"] = map[string]any{
@@ -255,13 +296,15 @@ func astroTitleDataMap() map[string]string {
 // the offline fallback message.
 func astroTitleNews() []map[string]any {
 	en := map[string]any{
-		"Title": "WELCOME TO OPENPAK",
+		"Title":                 "WELCOME TO OPENPAK",
+		"LinkText":              "",
+		"URL":                   "",
+		"BackgroundImageCDNKey": "",
 		"Messages": []string{
 			"Online co-op with friends and EXO Outfitters are live on OpenPak!",
 			"Your QBITS balance is powered by OpenPak Rewards — earn points by playing and unlock suits, palettes, visors, hats, masks, emotes, and bundles in EXO Outfitters or at openpak.org/account/rewards.",
 		},
-		"LinkText": "",
-		"URL":      "",
+		"FullscreenSegments": []string{},
 	}
 	body, _ := json.Marshal(map[string]any{
 		"Version":                 4,
