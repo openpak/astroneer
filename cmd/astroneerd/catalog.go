@@ -210,8 +210,16 @@ func (c *astroCatalog) buildPurchaseInstances(itemID, catVer string, price int) 
 
 // titleDataMap returns the PlayFab GetTitleData key/value map ASTRONEER reads
 // on startup to locate its Switch EXO Outfitters stores and event schedule.
+// Note: UpsellWidgetData must be a JSON array ("[]"); returning "{}" fails
+// TitleData parsing and causes the client to discard the entire response
+// (including "stores").
 func astroTitleDataMap() map[string]string {
 	stores, _ := json.Marshal([]map[string]string{
+		{
+			"Platform":      "SWITCH",
+			"CurrencyStore": "SwitchCurrencyStore",
+			"ItemStore":     "SwitchItemStore",
+		},
 		{
 			"Platform":      "Switch",
 			"CurrencyStore": "SwitchCurrencyStore",
@@ -237,35 +245,40 @@ func astroTitleDataMap() map[string]string {
 		"stores":                             string(stores),
 		"events":                             "[]",
 		"ExperimentalSettingsVisibilityData": "{}",
-		"UpsellWidgetData":                   "{}",
+		"UpsellWidgetData":                   "[]",
 	}
 }
 
 // astroTitleNews returns a live player-friendly MOTD in ASTRONEER's
-// AstroMessageOfTheDayData JSON schema so the main menu shows live OpenPak
-// community info instead of the offline fallback message.
+// AstroMessageOfTheDayData JSON schema (Version 4 / 5 are accepted by
+// v1.44.3.0) so the main menu shows live OpenPak community news instead of
+// the offline fallback message.
 func astroTitleNews() []map[string]any {
+	en := map[string]any{
+		"Title": "WELCOME TO OPENPAK",
+		"Messages": []string{
+			"Online co-op with friends and EXO Outfitters are live on OpenPak!",
+			"Your QBITS balance is powered by OpenPak Rewards — earn points by playing and unlock suits, palettes, visors, hats, masks, emotes, and bundles in EXO Outfitters or at openpak.org/account/rewards.",
+		},
+		"LinkText": "",
+		"URL":      "",
+	}
 	body, _ := json.Marshal(map[string]any{
-		"Version":             2,
-		"AssociatedReleaseID": "Invalid",
-		"WidgetType":          "None",
+		"Version":                 4,
+		"MotDAssociatedReleaseID": "Invalid",
+		"AssociatedReleaseID":     "Invalid",
+		"WidgetType":              "None",
 		"Content": map[string]any{
-			"en": map[string]any{
-				"Title": "WELCOME TO OPENPAK",
-				"Messages": []string{
-					"Online co-op with friends and EXO Outfitters are live on OpenPak!",
-					"Your QBITS balance is powered by OpenPak Rewards — earn points by playing and unlock suits, palettes, visors, hats, masks, emotes, and bundles in EXO Outfitters or at openpak.org/account/rewards.",
-				},
-				"LinkText": "",
-				"URL":      "",
-			},
+			"en":    en,
+			"en-US": en,
+			"en-GB": en,
 		},
 	})
 	return []map[string]any{
 		{
 			"NewsId":    "openpak-motd-1",
 			"Timestamp": "2026-12-19T00:00:00Z",
-			"Title":     "2",
+			"Title":     "OpenPak Community News",
 			"Body":      string(body),
 		},
 	}

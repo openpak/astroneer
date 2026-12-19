@@ -870,7 +870,7 @@ func (s *playfabStub) photonToken(w http.ResponseWriter, r *http.Request) {
 	if !playfabDecode(w, r, &in) {
 		return
 	}
-	caller := r.Header.Get("X-Authentication")
+	caller := sessionTicketHeader(r)
 	if caller == "" {
 		caller = "anonymous"
 	}
@@ -1002,8 +1002,8 @@ func (s *playfabStub) entityToken(w http.ResponseWriter, r *http.Request) {
 	now := s.now().UTC().Truncate(time.Second)
 	pid, eid := playfabID("custom", "anonymous")
 	cred := playfabCredential{Subject: pid, Entity: eid}
-	if tickets := r.Header.Values("X-Authentication"); len(tickets) == 1 {
-		if c, ok := s.verify(tickets[0], "session", now); ok {
+	if ticket := sessionTicketHeader(r); ticket != "" {
+		if c, ok := s.verify(ticket, "session", now); ok {
 			cred = c
 		}
 	} else if entities := r.Header.Values("X-EntityToken"); len(entities) == 1 {
@@ -1023,12 +1023,24 @@ func (s *playfabStub) entityToken(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// sessionTicketHeader returns the PlayFab session ticket from either
+// X-Authorization (used by the UE4 PlayFab Client SDK) or X-Authentication.
+func sessionTicketHeader(r *http.Request) string {
+	if vals := r.Header.Values("X-Authorization"); len(vals) == 1 && vals[0] != "" {
+		return vals[0]
+	}
+	if vals := r.Header.Values("X-Authentication"); len(vals) == 1 && vals[0] != "" {
+		return vals[0]
+	}
+	return ""
+}
+
 func (s *playfabStub) credentialFromTicket(r *http.Request) (playfabCredential, bool) {
-	tickets := r.Header.Values("X-Authentication")
-	if len(tickets) != 1 {
+	ticket := sessionTicketHeader(r)
+	if ticket == "" {
 		return playfabCredential{}, false
 	}
-	return s.verify(tickets[0], "session", s.now().UTC())
+	return s.verify(ticket, "session", s.now().UTC())
 }
 
 const playfabTokenLifetime = time.Hour

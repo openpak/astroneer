@@ -175,7 +175,8 @@ func TestNXIdentityAndRewardsPurchaseFlow(t *testing.T) {
 	authPost := func(path, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodPost, "https://5EA1.playfabapi.com"+path, strings.NewReader(body))
 		r.Host = "5EA1.playfabapi.com"
-		r.Header.Set("X-Authentication", l1.SessionTicket)
+		// UE4 PlayFab Client SDK sends SessionTicket via X-Authorization.
+		r.Header.Set("X-Authorization", l1.SessionTicket)
 		w := httptest.NewRecorder()
 		stub.ServeHTTP(w, r)
 		return w
