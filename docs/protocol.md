@@ -46,23 +46,38 @@ for the registration handoff.
 
 ## PlayFab (UE4 plugin)
 
-- PlayFab UE4 plugin with `AstroPlayFab*` game classes; Client API calls
-  include `/Client/GetPlayFabIDsFrom*` and
-  `/Client/GetPhotonAuthenticationToken` (RECON.md "Engine / middleware
-  verdict", findings.json `middleware.playfab`).
-- Base URL `https://playfabapi.com`; the TitleId subdomain is set at runtime
-  and no TitleId literal is in the binary — it lives in cooked config inside
-  the AES-encrypted pak (RECON.md "Engine / middleware verdict" and
-  "RomFS / pak", findings.json `middleware.playfab.title_id_literal=false`).
-- `astroneerd` answers the Client API TitleId-agnostically: any Host
-  subdomain and any `TitleId` body value are accepted (both are only
-  logged, as the capture for TitleId recovery). Identity is stateless —
-  PlayFabId/EntityId derive from the presented credential — and session /
-  entity tokens are HMAC-signed with a per-boot key. Pointing
-  `ASTRONEER_PLAYFAB_URL` at the shared shim
-  (`platforms/switch/games/playfab`) switches to reverse-proxy mode, which
-  is only useful after the TitleId is recovered and the shim carries this
-  title's tenant.
+- TitleId: `5EA1` (`https://5EA1.playfabapi.com/`, CatalogVersion `"astro"`,
+  VirtualCurrency `"QB"` for QBITS).
+- `DefaultEngine.ini` carries a trailing slash on `ProductionEnvironmentURL`,
+  so the Switch client sends double-slash paths (`//Client/...`). `astroneerd`
+  collapses repeated slashes before routing and responds `200 OK` to the boot
+  connectivity probe `GET /` and `HEAD /`.
+- Identity: `LoginWithNintendoServiceAccount` verifies `IdentityToken` against
+  `nx-baas` (`POST /internal/switch/identity`), enforces `application_id`
+  `0100E63013E60000`, and derives deterministic `PlayFabId` / `EntityId` from
+  the verified `baas_user_id`.
+- EXO Outfitters & OpenPak Rewards:
+  - `GetTitleData` serves `"stores"` mapping `"Switch"` / `"Nintendo"` /
+    `"NintendoSwitch"` to `CurrencyStore: "SwitchCurrencyStore"` and
+    `ItemStore: "SwitchItemStore"`.
+  - `GetTitleNews` returns an `AstroMessageOfTheDayData` JSON payload.
+  - `GetCatalogItems` serves the embedded 600-item `v1.44.3.0` catalog (37 base
+    + 563 unlockables across suits, palettes, visors, hats, masks, emotes,
+    bundles, and photo filters) with exact UE4 `AssetPath`s, bundle
+    definitions, featured tags, and live OpenPak Rewards prices (`"QB"`).
+  - `GetStoreItems` returns an empty store for `SwitchCurrencyStore` (no paid
+    QBITS packs; OpenPak Rewards points are QBITS 1:1) and active Rewards
+    offers for `SwitchItemStore`.
+  - `GetUserInventory` and `GetPlayerCombinedInfo` query OpenPak Rewards
+    `/internal/v1/adapter/inventory`, expanding any owned bundle's
+    `BundledItems` so bundles redeemed either in-game or on the website unlock
+    all included cosmetics immediately.
+  - `PurchaseItem` validates `"QB"`, redeems atomically via OpenPak Rewards
+    `/internal/v1/adapter/redeem`, and returns the purchased item(s) (with
+    bundle expansion).
+  - `GetUserData` / `UpdateUserData` persist per-player customization, outfits,
+    emotes, and seen-item state to `ASTRONEER_STATE_DIR/userdata.json` and
+    support account erasure via `DELETE /internal/accounts/{id}/data`.
 
 ## What is not here
 

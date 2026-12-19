@@ -14,9 +14,9 @@ OpenPak's ASTRONEER Server.
 
 | Host | What | Served by |
 | --- | --- | --- |
-| NEX (PRUDP) | Matchmaking, NAT traversal, ranking | [`switch-nex`](https://github.com/openpak/switch-nex) (see [NEX title spec](docs/nex-title-spec.md)) |
-| `<TitleId>.playfabapi.com` | PlayFab UE4 Client API (identity, backend calls) | this repo (`astroneerd`, TitleId-agnostic; [`playfab`](https://github.com/openpak/playfab) proxy after TitleId recovery) |
-| local | Edge service: health, readiness, PlayFab API | this repo (`astroneerd`) |
+| `g2ee4d000-lp1.s.n.srv.nintendo.net` (NEX / PRUDP) | Matchmaking, NAT traversal, ranking (`23180`/`23181`/`23182`) | [`switch-nex`](https://github.com/openpak/switch-nex) (see [NEX title spec](docs/nex-title-spec.md)) |
+| `5ea1.playfabapi.com` | PlayFab UE4 Client API (Nintendo identity via `nx-baas`, EXO Outfitters store, 1:1 QBITS wallet via OpenPak Rewards, MOTD, persisted `UserData`) | this repo (`astroneerd`) |
+| local | Health (`/healthz`), readiness (`/readyz`), account data erasure (`DELETE /internal/accounts/{id}/data`) | this repo (`astroneerd`) |
 
 ## Run
 
@@ -28,11 +28,17 @@ GOWORK=off go build -o astroneerd ./cmd/astroneerd
 | Flag / env | Meaning |
 | --- | --- |
 | `-addr` / `ASTRONEER_HTTP_ADDR` | plain HTTP listen address (`:23560`) |
-| `-health-addr` / `ASTRONEER_HEALTH_ADDR` | health listen address (`:23561`) |
-| `-nex-base` / `ASTRONEER_NEX_BASE` | switch-nex NEX port base for this title (`22200`) |
+| `-health-addr` / `ASTRONEER_HEALTH_ADDR` | health & internal erasure listen address (`:23561`) |
+| `-nex-base` / `ASTRONEER_NEX_BASE` | switch-nex NEX port base for this title (`23180`) |
 | `-nex-host` / `ASTRONEER_NEX_HOST` | switch-nex host the console dials |
-| `-playfab-url` / `ASTRONEER_PLAYFAB_URL` | playfab shim base URL (empty serves PlayFab locally, TitleId-agnostically) |
+| `-playfab-url` / `ASTRONEER_PLAYFAB_URL` | optional PlayFab reverse-proxy base URL (empty serves PlayFab locally) |
 | `-title-id` / `ASTRONEER_TITLE_ID` | Switch title ID (`0100E63013E60000`) |
+| `-nx-internal-url` / `NX_INTERNAL_URL` | `nx-baas` internal API URL (`http://openpak-nx-baas:20070`) for NSA `IdentityToken` verification |
+| `-nx-internal-key` / `NX_INTERNAL_KEY` | shared secret for `nx-baas` internal API (also guards account erasure) |
+| `-rewards-url` / `REWARDS_EVENTS_URL` | OpenPak Rewards base URL (`http://openpak-rewards:20180`) |
+| `-rewards-key` / `REWARDS_EVENTS_KEY` (`_FILE`) | OpenPak Rewards adapter `X-Internal-Key` |
+| `-rewards-game` / `ASTRONEER_REWARDS_GAME` | OpenPak Rewards game slug (`astroneer`) |
+| `-state-dir` / `ASTRONEER_STATE_DIR` | state directory for persisted PlayFab `UserData` (`/app/state`) |
 
 ## Docs
 

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -9,8 +10,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -20,37 +23,41 @@ import (
 	"time"
 )
 
-// PlayFab UE4 Client API for ASTRONEER (<TitleId>.playfabapi.com), served
-// TitleId-agnostically: the real TitleId lives in cooked config inside the
-// AES-encrypted pak and is still unknown, while prod DNS already routes
-// *.playfabapi.com to us. The handler below therefore never parses, matches,
-// or gates on a TitleId — neither the Host subdomain nor the TitleId field in
-// the JSON body affects routing or the response. Both are only logged (the
-// capture that will eventually identify the real TitleId) and otherwise
-// ignored.
+// PlayFab UE4 Client API for ASTRONEER (5EA1.playfabapi.com).
 //
-// Identity is stateless and deterministic: a PlayFabId/EntityId is derived
-// from the credential the client presented (Nintendo service-account token,
-// Switch device ID, or custom ID), and session/entity tokens are
-// HMAC-signed with a per-boot key. Restarting the daemon keeps player IDs
-// stable but invalidates outstanding tokens, which the client re-logins for.
+// When NX_INTERNAL_URL + NX_INTERNAL_KEY are configured, Nintendo Service
+// Account IdentityTokens are verified by openpak-nx-baas so each player maps
+// to their stable OpenPak account & BAAS user ID. When REWARDS_EVENTS_URL +
+// REWARDS_EVENTS_KEY are configured, the player's QBITS ("QB") balance,
+// EXO Outfitters store offers, cosmetic inventory, and purchases are backed
+// 1:1 by OpenPak Rewards.
 //
-// When ASTRONEER_PLAYFAB_URL points at the shared shim (only useful after the
-// TitleId is recovered and the shim carries this title's tenant), requests
-// are reverse-proxied there instead of being answered locally.
+// When ASTRONEER_PLAYFAB_URL is set, requests are reverse-proxied there instead.
 
-const playfabMaxBody = 64 << 10
+const playfabMaxBody = 256 << 10
 
 type playfabStub struct {
-	url    string // proxy target; empty = answer locally (TitleId-agnostic)
-	proxy  *httputil.ReverseProxy
-	target *url.URL
-	key    []byte // per-boot HMAC key for local tokens
-	now    func() time.Time
+	titleID  string
+	url      string // proxy target; empty = answer locally
+	proxy    *httputil.ReverseProxy
+	target   *url.URL
+	key      []byte // per-boot HMAC key for local tokens
+	now      func() time.Time
+	nx       *nxIdentityClient
+	rewards  *rewardsClient
+	catalog  *astroCatalog
+	userData *userDataStore
 }
 
 func newPlayFabStub(cfg *Config) *playfabStub {
-	s := &playfabStub{now: time.Now}
+	s := &playfabStub{
+		titleID:  cfg.TitleID,
+		now:      time.Now,
+		nx:       newNXIdentityClient(cfg.NXInternalURL, cfg.NXInternalKey),
+		rewards:  newRewardsClient(cfg.RewardsURL, cfg.RewardsKey, cfg.RewardsGame),
+		catalog:  loadAstroCatalog(),
+		userData: newUserDataStore(cfg.StateDir),
+	}
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
 		log.Printf("[astroneer] !! no entropy for playfab tokens: %v", err)
@@ -65,6 +72,7 @@ func newPlayFabStub(cfg *Config) *playfabStub {
 		s.url = ""
 		return s
 	}
+	s.url = cfg.PlayFabURL
 	s.target = u
 	s.proxy = &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
@@ -87,10 +95,6 @@ func (s *playfabStub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.serveLocal(w, r)
 }
 
-// serveLocal answers the PlayFab API without any TitleId check. It accepts
-// the game's native paths (/Client/*, /Authentication/*) as well as the
-// /playfab/*-prefixed form this daemon historically exposed; the latter
-// carries the operation with or without the /Client segment.
 func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
 	if rest, ok := strings.CutPrefix(path, "/playfab"); ok {
@@ -101,9 +105,6 @@ func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 	}
 	rec := &playfabStatus{ResponseWriter: w, code: 200}
 	defer func() {
-		// Log only the fixed operation and the presented TitleIds (Host
-		// subdomain + body field): the capture for TitleId recovery. Never
-		// bodies, tokens, device IDs, or queries.
 		log.Printf("[astroneer] playfab host=%s operation=%s -> %d", playfabHostTag(r), r.URL.Path, rec.code)
 	}()
 	if r.Method != http.MethodPost {
@@ -127,23 +128,29 @@ func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 	case "/Client/GetPhotonAuthenticationToken":
 		s.photonToken(rec, r)
 	case "/Client/GetTitleData":
-		s.staticData(rec, r, map[string]any{"Data": map[string]string{}})
+		s.getTitleData(rec, r)
 	case "/Client/GetTitleNews":
-		s.staticData(rec, r, map[string]any{"News": []any{}})
-	case "/Client/GetUserData", "/Client/GetUserReadOnlyData":
-		s.staticData(rec, r, map[string]any{"Data": map[string]any{}, "DataVersion": 0})
+		s.getTitleNews(rec, r)
+	case "/Client/GetUserData":
+		s.getUserData(rec, r)
+	case "/Client/GetUserReadOnlyData":
+		s.getUserReadOnlyData(rec, r)
 	case "/Client/UpdateUserData":
-		s.staticData(rec, r, map[string]any{"DataVersion": 1})
+		s.updateUserData(rec, r)
+	case "/Client/UpdateUserTitleDisplayName":
+		s.updateUserTitleDisplayName(rec, r)
+	case "/Client/GetPlayerSegments":
+		s.staticData(rec, r, map[string]any{"Segments": []any{}})
 	case "/Client/GetUserInventory":
-		s.staticData(rec, r, map[string]any{
-			"Inventory":                    []any{},
-			"VirtualCurrency":              map[string]int{},
-			"VirtualCurrencyRechargeTimes": map[string]any{},
-		})
+		s.getUserInventory(rec, r)
 	case "/Client/GetCatalogItems":
-		s.staticData(rec, r, map[string]any{"Catalog": []any{}})
+		s.getCatalogItems(rec, r)
 	case "/Client/GetStoreItems":
-		s.staticData(rec, r, map[string]any{"Store": []any{}})
+		s.getStoreItems(rec, r)
+	case "/Client/PurchaseItem":
+		s.purchaseItem(rec, r)
+	case "/Client/RedeemCoupon":
+		s.redeemCoupon(rec, r)
 	case "/Client/ExecuteCloudScript":
 		s.executeCloudScript(rec, r)
 	case "/Client/GetPlayerCombinedInfo":
@@ -155,12 +162,8 @@ func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 	case "/Event/WriteEvents", "/Event/WriteTelemetryEvents":
 		s.staticData(rec, r, map[string]any{"AssignedEventIds": []string{}})
 	case "/Client/WritePlayerEvent", "/Client/WriteTitleEvent":
-		s.staticData(rec, r, map[string]any{"EventId": ""})
+		s.writePlayerEvent(rec, r)
 	default:
-		// Unknown operation, well-formed envelope: answer success with empty
-		// data so the client proceeds independent of TitleId, and log the
-		// operation (plus top-level request key names only) so the capture
-		// shows what to implement next.
 		var in map[string]any
 		if !playfabDecode(rec, r, &in) {
 			return
@@ -193,8 +196,6 @@ func splitPlayFab(path string) (family, operation string, ok bool) {
 	return parts[1], parts[2], true
 }
 
-// playfabHostTag is the Host subdomain presented by the client (the TitleId
-// position), lowercased for the log; "" when the Host carries none.
 func playfabHostTag(r *http.Request) string {
 	host, _, _ := strings.Cut(r.Host, ":")
 	host = strings.ToLower(host)
@@ -253,6 +254,28 @@ func playfabDecode(w http.ResponseWriter, r *http.Request, out any) bool {
 	return true
 }
 
+func playfabDecodeOptional(w http.ResponseWriter, r *http.Request, out any) bool {
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, playfabMaxBody))
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			playfabFailure(w, 413, "InvalidParams", 1000, "Request body too large.")
+		} else {
+			playfabFailure(w, 400, "InvalidParams", 1000, "Invalid request body.")
+		}
+		return false
+	}
+	b = bytes.TrimSpace(b)
+	if len(b) == 0 {
+		return true
+	}
+	if b[0] != '{' || json.Unmarshal(b, out) != nil {
+		playfabFailure(w, 400, "InvalidParams", 1000, "Expected one JSON object.")
+		return false
+	}
+	return true
+}
+
 type playfabEntityKey struct {
 	ID   string `json:"Id"`
 	Type string `json:"Type"`
@@ -264,18 +287,29 @@ type playfabEntityResult struct {
 	TokenExpiration time.Time        `json:"TokenExpiration"`
 }
 
-type playfabLoginResult struct {
-	PlayFabID       string              `json:"PlayFabId"`
-	SessionTicket   string              `json:"SessionTicket"`
-	EntityToken     playfabEntityResult `json:"EntityToken"`
-	NewlyCreated    bool                `json:"NewlyCreated"`
-	LastLoginTime   time.Time           `json:"LastLoginTime"`
-	SettingsForUser map[string]bool     `json:"SettingsForUser"`
+type playfabInfoRequestParams struct {
+	GetUserAccountInfo  bool     `json:"GetUserAccountInfo"`
+	GetUserInventory    bool     `json:"GetUserInventory"`
+	GetUserVirtualCurr  bool     `json:"GetUserVirtualCurrency"`
+	GetUserData         bool     `json:"GetUserData"`
+	UserDataKeys        []string `json:"UserDataKeys"`
+	GetUserReadOnlyData bool     `json:"GetUserReadOnlyData"`
+	GetTitleData        bool     `json:"GetTitleData"`
+	TitleDataKeys       []string `json:"TitleDataKeys"`
+	GetPlayerProfile    bool     `json:"GetPlayerProfile"`
+	GetPlayerStatistics bool     `json:"GetPlayerStatistics"`
 }
 
-// playfabID derives a stable player ID from the presented credential. The
-// TitleId is deliberately not an input: the same console keeps its ID
-// whatever TitleId the client was configured with.
+type playfabLoginResult struct {
+	PlayFabID         string              `json:"PlayFabId"`
+	SessionTicket     string              `json:"SessionTicket"`
+	EntityToken       playfabEntityResult `json:"EntityToken"`
+	NewlyCreated      bool                `json:"NewlyCreated"`
+	LastLoginTime     time.Time           `json:"LastLoginTime"`
+	SettingsForUser   map[string]bool     `json:"SettingsForUser"`
+	InfoResultPayload map[string]any      `json:"InfoResultPayload,omitempty"`
+}
+
 func playfabID(kind, credential string) (playfabID, entityID string) {
 	sum := sha256.Sum256([]byte("openpak/astroneer|" + kind + "|" + credential))
 	hexsum := strings.ToUpper(hex.EncodeToString(sum[:]))
@@ -284,11 +318,12 @@ func playfabID(kind, credential string) (playfabID, entityID string) {
 
 func (s *playfabStub) login(w http.ResponseWriter, r *http.Request, kind string) {
 	var in struct {
-		// TitleId is read and ignored: any value (or none) is accepted.
-		TitleID                string `json:"TitleId"`
-		IdentityToken          string `json:"IdentityToken"`
-		NintendoSwitchDeviceId string `json:"NintendoSwitchDeviceId"`
-		CustomID               string `json:"CustomId"`
+		TitleID                string                    `json:"TitleId"`
+		IdentityToken          string                    `json:"IdentityToken"`
+		Token                  string                    `json:"Token"`
+		NintendoSwitchDeviceId string                    `json:"NintendoSwitchDeviceId"`
+		CustomID               string                    `json:"CustomId"`
+		InfoRequestParameters  *playfabInfoRequestParams `json:"InfoRequestParameters"`
 	}
 	if !playfabDecode(w, r, &in) {
 		return
@@ -297,6 +332,9 @@ func (s *playfabStub) login(w http.ResponseWriter, r *http.Request, kind string)
 	switch kind {
 	case "service-account":
 		credential = in.IdentityToken
+		if credential == "" {
+			credential = in.Token
+		}
 	case "switch-device":
 		credential = in.NintendoSwitchDeviceId
 	case "custom":
@@ -306,11 +344,53 @@ func (s *playfabStub) login(w http.ResponseWriter, r *http.Request, kind string)
 		playfabFailure(w, 400, "InvalidParams", 1000, "A login credential is required.")
 		return
 	}
+
+	var (
+		pid        string
+		eid        string
+		accountID  string
+		baasUserID string
+		nickname   string
+	)
+
+	if kind == "service-account" && s.nx != nil {
+		id, err := s.nx.verifyIDToken(r.Context(), credential)
+		if err != nil {
+			switch {
+			case errors.Is(err, errIdentityLocked):
+				playfabFailure(w, 403, "AccountBanned", 1002, "Account is locked.")
+			case errors.Is(err, errIdentityRejected):
+				playfabFailure(w, 401, "NotAuthenticated", 1074, "Identity was rejected.")
+			default:
+				playfabFailure(w, 503, "ServiceUnavailable", 1123, "Identity service unavailable.")
+			}
+			return
+		}
+		if s.titleID != "" && id.ApplicationID != "" && !strings.EqualFold(id.ApplicationID, s.titleID) {
+			playfabFailure(w, 400, "InvalidTitleId", 1004, "Nintendo token is not scoped to this title.")
+			return
+		}
+		pid, eid = playfabID("baas", id.BaasUserID)
+		accountID = id.AccountID
+		baasUserID = id.BaasUserID
+		nickname = id.Nickname
+		if nickname != "" && s.userData.getDisplayName(pid) == "" {
+			s.userData.setDisplayName(pid, accountID, nickname)
+		}
+	} else {
+		pid, eid = playfabID(kind, credential)
+	}
+
 	now := s.now().UTC().Truncate(time.Second)
-	pid, eid := playfabID(kind, credential)
-	session, _, _ := s.issue(pid, eid, "session", now)
-	entity, expiry, _ := s.issue(pid, eid, "entity", now)
-	playfabSuccess(w, playfabLoginResult{
+	cred := playfabCredential{
+		Subject:    pid,
+		Entity:     eid,
+		AccountID:  accountID,
+		BaasUserID: baasUserID,
+	}
+	session, _, _ := s.issue(cred, "session", now)
+	entity, expiry, _ := s.issue(cred, "entity", now)
+	res := playfabLoginResult{
 		PlayFabID:     pid,
 		SessionTicket: session,
 		EntityToken: playfabEntityResult{
@@ -325,14 +405,386 @@ func (s *playfabStub) login(w http.ResponseWriter, r *http.Request, kind string)
 			"GatherFocusInfo":  false,
 			"NeedsAttribution": false,
 		},
+	}
+	if in.InfoRequestParameters != nil {
+		res.InfoResultPayload = s.buildCombinedInfoPayload(r.Context(), cred, in.InfoRequestParameters)
+	}
+	playfabSuccess(w, res)
+}
+
+func (s *playfabStub) getTitleData(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Keys []string `json:"Keys"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	all := astroTitleDataMap()
+	if len(in.Keys) == 0 {
+		playfabSuccess(w, map[string]any{"Data": all})
+		return
+	}
+	filtered := make(map[string]string, len(in.Keys))
+	for _, k := range in.Keys {
+		if v, ok := all[k]; ok {
+			filtered[k] = v
+		}
+	}
+	playfabSuccess(w, map[string]any{"Data": filtered})
+}
+
+func (s *playfabStub) getTitleNews(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Count int `json:"Count"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	news := astroTitleNews()
+	if in.Count > 0 && in.Count < len(news) {
+		news = news[:in.Count]
+	}
+	playfabSuccess(w, map[string]any{"News": news})
+}
+
+func (s *playfabStub) getUserData(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		PlayFabID string   `json:"PlayFabId"`
+		Keys      []string `json:"Keys"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	pid := in.PlayFabID
+	if c, ok := s.credentialFromTicket(r); ok {
+		pid = c.Subject
+	}
+	if pid == "" {
+		pid, _ = playfabID("custom", "anonymous")
+	}
+	data, ver := s.userData.get(pid, in.Keys)
+	playfabSuccess(w, map[string]any{
+		"Data":        data,
+		"DataVersion": ver,
 	})
 }
 
-// staticData answers fixed-shape reads (title/user data). The body is still
-// validated as one JSON object so malformed calls fail like the real API.
+func (s *playfabStub) getUserReadOnlyData(w http.ResponseWriter, r *http.Request) {
+	var in map[string]any
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	playfabSuccess(w, map[string]any{
+		"Data":        map[string]any{},
+		"DataVersion": 0,
+	})
+}
+
+func (s *playfabStub) updateUserData(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Data         map[string]*string `json:"Data"`
+		KeysToRemove []string           `json:"KeysToRemove"`
+		Permission   string             `json:"Permission"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	cred, ok := s.credentialFromTicket(r)
+	if !ok {
+		pid, _ := playfabID("custom", "anonymous")
+		cred.Subject = pid
+	}
+	ver := s.userData.update(cred.Subject, cred.AccountID, in.Data, in.KeysToRemove, in.Permission, s.now())
+	playfabSuccess(w, map[string]any{"DataVersion": ver})
+}
+
+func (s *playfabStub) updateUserTitleDisplayName(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		DisplayName string `json:"DisplayName"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	name := strings.TrimSpace(in.DisplayName)
+	if cred, ok := s.credentialFromTicket(r); ok && name != "" {
+		s.userData.setDisplayName(cred.Subject, cred.AccountID, name)
+	}
+	playfabSuccess(w, map[string]any{"DisplayName": name})
+}
+
+func (s *playfabStub) fetchPlayerInventory(ctx context.Context, cred playfabCredential) (instances []map[string]any, balance int64, ok bool) {
+	if s.rewards == nil || cred.BaasUserID == "" {
+		// Standalone/test fallback: grant base items with 0 QB.
+		baseRefs := make([]string, 0, 40)
+		for i := range s.catalog.items {
+			if s.catalog.items[i].Origin == "base" {
+				baseRefs = append(baseRefs, s.catalog.items[i].ItemID)
+			}
+		}
+		return s.catalog.buildInventoryInstances(baseRefs), 0, true
+	}
+	rctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	inv, err := s.rewards.inventory(rctx, cred.BaasUserID)
+	if err != nil {
+		log.Printf("[astroneer] rewards inventory error: %v", err)
+		return nil, 0, false
+	}
+	refs := make([]string, 0, len(inv.Base)+len(inv.Owned))
+	for _, b := range inv.Base {
+		refs = append(refs, b.GameRef)
+	}
+	var bal int64
+	if inv.Account != "" && !inv.Frozen {
+		bal = inv.Balance
+		if bal > math.MaxInt32 {
+			bal = math.MaxInt32
+		}
+		for _, o := range inv.Owned {
+			refs = append(refs, o.GameRef)
+		}
+	}
+	return s.catalog.buildInventoryInstances(refs), bal, true
+}
+
+func (s *playfabStub) getUserInventory(w http.ResponseWriter, r *http.Request) {
+	var in map[string]any
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	cred, ok := s.credentialFromTicket(r)
+	if !ok {
+		if s.nx != nil {
+			playfabFailure(w, 401, "NotAuthenticated", 1074, "Valid session ticket required.")
+			return
+		}
+		cred.Subject, _ = playfabID("custom", "anonymous")
+	}
+	instances, bal, ok := s.fetchPlayerInventory(r.Context(), cred)
+	if !ok {
+		playfabFailure(w, 503, "ServiceUnavailable", 1123, "Rewards inventory unavailable.")
+		return
+	}
+	playfabSuccess(w, map[string]any{
+		"PlayFabId":                    cred.Subject,
+		"Inventory":                    instances,
+		"VirtualCurrency":              map[string]int64{astroCurrency: bal},
+		"VirtualCurrencyRechargeTimes": map[string]any{},
+	})
+}
+
+func (s *playfabStub) getCatalogItems(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		CatalogVersion string `json:"CatalogVersion"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	catVer := strings.TrimSpace(in.CatalogVersion)
+	if catVer == "" {
+		catVer = astroCatalogVer
+	}
+	var livePrices map[string]int
+	if s.rewards != nil {
+		if cred, ok := s.credentialFromTicket(r); ok && cred.BaasUserID != "" {
+			rctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+			defer cancel()
+			if shop, err := s.rewards.shop(rctx, cred.BaasUserID); err == nil {
+				livePrices = make(map[string]int, len(shop.Items))
+				for _, it := range shop.Items {
+					livePrices[it.GameRef] = it.Price
+				}
+			} else {
+				log.Printf("[astroneer] rewards shop lookup for catalog failed: %v", err)
+			}
+		}
+	}
+	playfabSuccess(w, map[string]any{
+		"Catalog": s.catalog.buildPlayFabCatalog(catVer, livePrices),
+	})
+}
+
+func (s *playfabStub) getStoreItems(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		CatalogVersion string `json:"CatalogVersion"`
+		StoreID        string `json:"StoreId"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	catVer := strings.TrimSpace(in.CatalogVersion)
+	if catVer == "" {
+		catVer = astroCatalogVer
+	}
+	storeID := strings.TrimSpace(in.StoreID)
+	log.Printf("[astroneer] playfab GetStoreItems storeId=%q catalog=%q", storeID, catVer)
+
+	// OpenPak never sells real-money QBITS packs; Rewards points ARE QBITS.
+	if strings.Contains(strings.ToLower(storeID), "currency") {
+		playfabSuccess(w, map[string]any{
+			"StoreId":        storeID,
+			"CatalogVersion": catVer,
+			"Store":          []any{},
+			"MarketingData":  map[string]any{"DisplayName": "OpenPak Rewards"},
+		})
+		return
+	}
+
+	var offers []rewardsShopItem
+	if s.rewards != nil {
+		cred, ok := s.credentialFromTicket(r)
+		if ok && cred.BaasUserID != "" {
+			rctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+			defer cancel()
+			shop, err := s.rewards.shop(rctx, cred.BaasUserID)
+			if err != nil {
+				log.Printf("[astroneer] rewards shop error: %v", err)
+				playfabFailure(w, 503, "ServiceUnavailable", 1123, "Rewards shop unavailable.")
+				return
+			}
+			offers = shop.Items
+		}
+	}
+
+	if storeID == "" {
+		storeID = "SwitchItemStore"
+	}
+	playfabSuccess(w, map[string]any{
+		"StoreId":        storeID,
+		"CatalogVersion": catVer,
+		"Store":          s.catalog.buildPlayFabStore(offers),
+		"MarketingData":  map[string]any{"DisplayName": "EXO Outfitters"},
+	})
+}
+
+func (s *playfabStub) purchaseItem(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		ItemID          string `json:"ItemId"`
+		VirtualCurrency string `json:"VirtualCurrency"`
+		Price           *int   `json:"Price"`
+		CatalogVersion  string `json:"CatalogVersion"`
+		StoreID         string `json:"StoreId"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	itemID := strings.TrimSpace(in.ItemID)
+	if itemID == "" || in.Price == nil || *in.Price < 0 || *in.Price > math.MaxInt32 {
+		playfabFailure(w, 400, "InvalidParams", 1000, "ItemId and non-negative Price are required.")
+		return
+	}
+	if strings.TrimSpace(in.VirtualCurrency) != astroCurrency {
+		playfabFailure(w, 400, "InvalidVirtualCurrency", 1075, "Only QBITS (OpenPak Rewards points) are accepted.")
+		return
+	}
+	catVer := strings.TrimSpace(in.CatalogVersion)
+	if catVer == "" {
+		catVer = astroCatalogVer
+	}
+	cred, ok := s.credentialFromTicket(r)
+	if !ok || (s.rewards != nil && cred.BaasUserID == "") {
+		playfabFailure(w, 401, "NotAuthenticated", 1074, "Valid session ticket required.")
+		return
+	}
+	if s.rewards == nil {
+		playfabFailure(w, 503, "ServiceUnavailable", 1123, "Rewards shop is not configured.")
+		return
+	}
+
+	rctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+	shop, err := s.rewards.shop(rctx, cred.BaasUserID)
+	if err != nil {
+		log.Printf("[astroneer] rewards shop lookup failed during purchase: %v", err)
+		playfabFailure(w, 503, "ServiceUnavailable", 1123, "Rewards shop unavailable.")
+		return
+	}
+	if shop.Account == "" {
+		playfabFailure(w, 401, "NotAuthenticated", 1074, "No linked OpenPak Rewards account.")
+		return
+	}
+	var (
+		offer rewardsShopItem
+		found bool
+	)
+	for _, it := range shop.Items {
+		if it.GameRef == itemID {
+			offer = it
+			found = true
+			break
+		}
+	}
+	if !found {
+		playfabFailure(w, 400, "ItemNotFound", 1042, "Item is not available in EXO Outfitters.")
+		return
+	}
+	if offer.Owned {
+		playfabSuccess(w, map[string]any{"Items": s.catalog.buildPurchaseInstances(itemID, catVer, 0)})
+		return
+	}
+	if *in.Price != offer.Price {
+		playfabFailure(w, 400, "WrongPrice", 1076, "Price does not match current OpenPak Rewards offer.")
+		return
+	}
+
+	sum := sha256.Sum256([]byte(shop.Account + "\x00astroneer\x00" + itemID))
+	transID := fmt.Sprintf("astro_%x", sum[:16])
+	if err := s.rewards.redeem(rctx, cred.BaasUserID, itemID, transID, offer.Price); err != nil {
+		var refusal *rewardsRefusal
+		if errors.As(err, &refusal) {
+			switch {
+			case refusal.Code == "owned" || refusal.Code == "already_owned":
+				playfabSuccess(w, map[string]any{"Items": s.catalog.buildPurchaseInstances(itemID, catVer, 0)})
+			case refusal.Status == http.StatusPaymentRequired || refusal.Code == "insufficient" || refusal.Code == "insufficient_funds":
+				playfabFailure(w, 400, "InsufficientFunds", 1059, "Not enough OpenPak Rewards points.")
+			case refusal.Code == "price_mismatch" || refusal.Code == "price_changed":
+				playfabFailure(w, 400, "WrongPrice", 1076, "Price does not match current offer.")
+			case refusal.Status == http.StatusForbidden || refusal.Code == "frozen":
+				playfabFailure(w, 403, "AccountBanned", 1002, "Rewards account is frozen.")
+			case refusal.Status == http.StatusNotFound || refusal.Code == "not_found":
+				playfabFailure(w, 400, "ItemNotFound", 1042, "Item is not available.")
+			default:
+				playfabFailure(w, 400, "InvalidParams", 1000, "Purchase could not be completed.")
+			}
+			return
+		}
+		log.Printf("[astroneer] rewards redeem error for %q: %v", itemID, err)
+		playfabFailure(w, 503, "ServiceUnavailable", 1123, "Rewards purchase service unavailable.")
+		return
+	}
+
+	log.Printf("[astroneer] purchased item=%s price=%d QB via OpenPak Rewards", itemID, offer.Price)
+	playfabSuccess(w, map[string]any{
+		"Items": s.catalog.buildPurchaseInstances(itemID, catVer, offer.Price),
+	})
+}
+
+func (s *playfabStub) redeemCoupon(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		CouponCode string `json:"CouponCode"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	playfabFailure(w, 400, "CouponDoesNotExist", 1190, "Coupons are not used on OpenPak; unlock cosmetics via OpenPak Rewards.")
+}
+
+func (s *playfabStub) writePlayerEvent(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		EventName string `json:"EventName"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	if in.EventName != "" {
+		log.Printf("[astroneer] playfab event=%q", in.EventName)
+	}
+	playfabSuccess(w, map[string]any{"EventId": ""})
+}
+
 func (s *playfabStub) staticData(w http.ResponseWriter, r *http.Request, data map[string]any) {
 	var in map[string]any
-	if !playfabDecode(w, r, &in) {
+	if !playfabDecodeOptional(w, r, &in) {
 		return
 	}
 	playfabSuccess(w, data)
@@ -340,22 +792,38 @@ func (s *playfabStub) staticData(w http.ResponseWriter, r *http.Request, data ma
 
 func (s *playfabStub) executeCloudScript(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		FunctionName string `json:"FunctionName"`
+		FunctionName      string         `json:"FunctionName"`
+		FunctionParameter map[string]any `json:"FunctionParameter"`
 	}
 	if !playfabDecode(w, r, &in) {
 		return
 	}
-	log.Printf("[astroneer] playfab CloudScript FunctionName=%q (empty success)", in.FunctionName)
+	result := map[string]any{}
+	switch in.FunctionName {
+	case "grantQbitsForDuplicateItems":
+		result = map[string]any{
+			"itemsRemoved": []any{},
+			"qbitsGranted": 0,
+		}
+	case "markItemsSeen":
+		result = map[string]any{"itemsMarkedSeen": []any{}}
+	case "markItemsUnseen":
+		result = map[string]any{"itemsRemoved": []any{}}
+	case "runPostLoginHooks", "updateDlcTags", "validateOwnedEntitledDlcItems", "grantAchievementRewards", "grantItems":
+		result = map[string]any{}
+	default:
+		log.Printf("[astroneer] playfab CloudScript FunctionName=%q (empty success)", in.FunctionName)
+	}
 	playfabSuccess(w, map[string]any{
-		"FunctionName":           in.FunctionName,
-		"Revision":               1,
-		"FunctionResult":         map[string]any{},
-		"Logs":                   []any{},
-		"ExecutionTimeSeconds":   0.001,
-		"ProcessorTimeSeconds":   0.001,
-		"MemoryConsumedBytes":    0,
-		"APIRequestsIssued":      0,
-		"HttpRequestsIssued":     0,
+		"FunctionName":         in.FunctionName,
+		"Revision":             1,
+		"FunctionResult":       result,
+		"Logs":                 []any{},
+		"ExecutionTimeSeconds": 0.001,
+		"ProcessorTimeSeconds": 0.001,
+		"MemoryConsumedBytes":  0,
+		"APIRequestsIssued":    0,
+		"HttpRequestsIssued":   0,
 	})
 }
 
@@ -402,8 +870,6 @@ func (s *playfabStub) photonToken(w http.ResponseWriter, r *http.Request) {
 	if !playfabDecode(w, r, &in) {
 		return
 	}
-	// No Photon backend is linked (see docs/protocol.md); the token only has
-	// to be well-formed and stable per (app, console) so the client proceeds.
 	caller := r.Header.Get("X-Authentication")
 	if caller == "" {
 		caller = "anonymous"
@@ -414,24 +880,90 @@ func (s *playfabStub) photonToken(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *playfabStub) buildCombinedInfoPayload(ctx context.Context, cred playfabCredential, params *playfabInfoRequestParams) map[string]any {
+	payload := map[string]any{}
+	wantAll := params == nil
+
+	if wantAll || params.GetUserAccountInfo {
+		acct := map[string]any{"PlayFabId": cred.Subject}
+		if name := s.userData.getDisplayName(cred.Subject); name != "" {
+			acct["TitleInfo"] = map[string]any{"DisplayName": name}
+		}
+		payload["AccountInfo"] = acct
+	}
+	if wantAll || params.GetUserInventory || params.GetUserVirtualCurr {
+		instances, bal, ok := s.fetchPlayerInventory(ctx, cred)
+		if ok {
+			if wantAll || params.GetUserInventory {
+				payload["UserInventory"] = instances
+			}
+			if wantAll || params.GetUserVirtualCurr {
+				payload["UserVirtualCurrency"] = map[string]int64{astroCurrency: bal}
+				payload["UserVirtualCurrencyRechargeTimes"] = map[string]any{}
+			}
+		}
+	}
+	if wantAll || params.GetUserData {
+		var keys []string
+		if params != nil {
+			keys = params.UserDataKeys
+		}
+		data, ver := s.userData.get(cred.Subject, keys)
+		payload["UserData"] = data
+		payload["UserDataVersion"] = ver
+	}
+	if wantAll || params.GetUserReadOnlyData {
+		payload["UserReadOnlyData"] = map[string]any{}
+		payload["UserReadOnlyDataVersion"] = 0
+	}
+	if wantAll || params.GetTitleData {
+		all := astroTitleDataMap()
+		if params != nil && len(params.TitleDataKeys) > 0 {
+			filtered := make(map[string]string, len(params.TitleDataKeys))
+			for _, k := range params.TitleDataKeys {
+				if v, exists := all[k]; exists {
+					filtered[k] = v
+				}
+			}
+			payload["TitleData"] = filtered
+		} else {
+			payload["TitleData"] = all
+		}
+	}
+	if params != nil && params.GetPlayerStatistics {
+		payload["PlayerStatistics"] = []any{}
+	}
+	if params != nil && params.GetPlayerProfile {
+		prof := map[string]any{"PlayerId": cred.Subject}
+		if name := s.userData.getDisplayName(cred.Subject); name != "" {
+			prof["DisplayName"] = name
+		}
+		payload["PlayerProfile"] = prof
+	}
+	return payload
+}
+
 func (s *playfabStub) combinedInfo(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		TitleID   string `json:"TitleId"`
-		PlayFabID string `json:"PlayFabId"`
+		TitleID               string                    `json:"TitleId"`
+		PlayFabID             string                    `json:"PlayFabId"`
+		InfoRequestParameters *playfabInfoRequestParams `json:"InfoRequestParameters"`
 	}
 	if !playfabDecode(w, r, &in) {
 		return
 	}
-	pid := in.PlayFabID
-	if c, ok := s.subjectFromTicket(r); ok {
-		pid = c
+	cred, ok := s.credentialFromTicket(r)
+	if !ok {
+		pid := in.PlayFabID
+		if pid == "" {
+			pid, _ = playfabID("custom", "anonymous")
+		}
+		cred.Subject = pid
 	}
-	if pid == "" {
-		pid, _ = playfabID("custom", "anonymous")
-	}
+	payload := s.buildCombinedInfoPayload(r.Context(), cred, in.InfoRequestParameters)
 	playfabSuccess(w, map[string]any{
-		"PlayFabId":         pid,
-		"InfoResultPayload": map[string]any{},
+		"PlayFabId":         cred.Subject,
+		"InfoResultPayload": payload,
 		"SettingsForUser":   map[string]bool{"NeedsAttribution": false},
 	})
 }
@@ -445,14 +977,18 @@ func (s *playfabStub) accountInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pid := in.PlayFabID
-	if c, ok := s.subjectFromTicket(r); ok {
-		pid = c
+	if c, ok := s.credentialFromTicket(r); ok {
+		pid = c.Subject
 	}
 	if pid == "" {
 		pid, _ = playfabID("custom", "anonymous")
 	}
+	acct := map[string]any{"PlayFabId": pid}
+	if name := s.userData.getDisplayName(pid); name != "" {
+		acct["TitleInfo"] = map[string]any{"DisplayName": name}
+	}
 	playfabSuccess(w, map[string]any{
-		"AccountInfo": map[string]any{"PlayFabId": pid},
+		"AccountInfo": acct,
 	})
 }
 
@@ -465,51 +1001,46 @@ func (s *playfabStub) entityToken(w http.ResponseWriter, r *http.Request) {
 	}
 	now := s.now().UTC().Truncate(time.Second)
 	pid, eid := playfabID("custom", "anonymous")
+	cred := playfabCredential{Subject: pid, Entity: eid}
 	if tickets := r.Header.Values("X-Authentication"); len(tickets) == 1 {
-		if p, e, ok := s.verify(tickets[0], "session", now); ok {
-			pid, eid = p, e
+		if c, ok := s.verify(tickets[0], "session", now); ok {
+			cred = c
 		}
 	} else if entities := r.Header.Values("X-EntityToken"); len(entities) == 1 {
-		if p, e, ok := s.verify(entities[0], "entity", now); ok {
-			pid, eid = p, e
+		if c, ok := s.verify(entities[0], "entity", now); ok {
+			cred = c
 		}
 	}
-	if in.Entity != nil && in.Entity.ID != "" && in.Entity.ID != eid {
-		// A foreign entity was requested; stay on our own subject rather
-		// than minting for an ID we did not derive.
+	if in.Entity != nil && in.Entity.ID != "" && in.Entity.ID != cred.Entity {
 		playfabFailure(w, 403, "NotAuthenticated", 1074, "Requested entity does not match this credential.")
 		return
 	}
-	token, expiry, _ := s.issue(pid, eid, "entity", now)
+	token, expiry, _ := s.issue(cred, "entity", now)
 	playfabSuccess(w, playfabEntityResult{
-		Entity:          playfabEntityKey{ID: eid, Type: "title_player_account"},
+		Entity:          playfabEntityKey{ID: cred.Entity, Type: "title_player_account"},
 		EntityToken:     token,
 		TokenExpiration: expiry,
 	})
 }
 
-// subjectFromTicket returns the PlayFabId of a verifiable local session
-// ticket presented on the request, if any.
-func (s *playfabStub) subjectFromTicket(r *http.Request) (string, bool) {
+func (s *playfabStub) credentialFromTicket(r *http.Request) (playfabCredential, bool) {
 	tickets := r.Header.Values("X-Authentication")
 	if len(tickets) != 1 {
-		return "", false
+		return playfabCredential{}, false
 	}
-	p, _, ok := s.verify(tickets[0], "session", s.now().UTC())
-	if !ok {
-		return "", false
-	}
-	return p, true
+	return s.verify(tickets[0], "session", s.now().UTC())
 }
 
 const playfabTokenLifetime = time.Hour
 
 type playfabCredential struct {
-	Audience string `json:"aud"`
-	Subject  string `json:"sub"`
-	Entity   string `json:"entity"`
-	Issued   int64  `json:"iat"`
-	Expiry   int64  `json:"exp"`
+	Audience   string `json:"aud"`
+	Subject    string `json:"sub"`
+	Entity     string `json:"entity"`
+	AccountID  string `json:"acct,omitempty"`
+	BaasUserID string `json:"baas,omitempty"`
+	Issued     int64  `json:"iat"`
+	Expiry     int64  `json:"exp"`
 }
 
 func playfabTokenPrefix(audience string) string {
@@ -519,11 +1050,11 @@ func playfabTokenPrefix(audience string) string {
 	return "oaet1"
 }
 
-// issue mints a stateless HMAC-signed token. These are local opaque
-// credentials, not Nintendo or Microsoft tokens.
-func (s *playfabStub) issue(subject, entity, audience string, now time.Time) (string, time.Time, error) {
+func (s *playfabStub) issue(c playfabCredential, audience string, now time.Time) (string, time.Time, error) {
 	expiry := now.Add(playfabTokenLifetime)
-	c := playfabCredential{audience, subject, entity, now.Unix(), expiry.Unix()}
+	c.Audience = audience
+	c.Issued = now.Unix()
+	c.Expiry = expiry.Unix()
 	b, err := json.Marshal(c)
 	if err != nil {
 		return "", time.Time{}, err
@@ -534,33 +1065,33 @@ func (s *playfabStub) issue(subject, entity, audience string, now time.Time) (st
 	return input + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), expiry, nil
 }
 
-func (s *playfabStub) verify(token, audience string, now time.Time) (subject, entity string, ok bool) {
+func (s *playfabStub) verify(token, audience string, now time.Time) (playfabCredential, bool) {
 	if len(token) > 8192 {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 || parts[0] != playfabTokenPrefix(audience) {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	sig, err := base64.RawURLEncoding.DecodeString(parts[2])
 	if err != nil {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	mac := hmac.New(sha256.New, s.key)
 	mac.Write([]byte(parts[0] + "." + parts[1]))
 	if !hmac.Equal(sig, mac.Sum(nil)) {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
 	if err != nil {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	var c playfabCredential
 	if json.Unmarshal(raw, &c) != nil || c.Audience != audience {
-		return "", "", false
+		return playfabCredential{}, false
 	}
 	if now.Unix() > c.Expiry || c.Subject == "" || c.Entity == "" {
-		return "", "", false
+		return playfabCredential{}, false
 	}
-	return c.Subject, c.Entity, true
+	return c, true
 }

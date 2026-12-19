@@ -1,24 +1,18 @@
 // Command astroneerd is OpenPak's ASTRONEER edge service for the Switch build
-// (0100E63013E60000, UE4 "Astro") when a console is redirected to OpenPak.
+// (0100E63013E60000, UE4 "Astro", PlayFab TitleId 5EA1) when a console is
+// redirected to OpenPak.
 //
 // The game talks to two backends (see docs/protocol.md):
 //
 //	NEX (PRUDP) — matchmaking, NAT traversal, ranking: served by
-//	platforms/switch/games/switch-nex once the title is registered there
-//	(see docs/nex-title-spec.md). This daemon carries no NEX transport;
-//	it only reports the configured NEX station URL on /readyz.
-//	PlayFab UE4 Client API (<TitleId>.playfabapi.com) — identity and
-//	backend calls: served locally and TitleId-agnostically, since the
-//	real TitleId is still inside the game's encrypted pak. Any Host
-//	subdomain and any TitleId field are accepted; both are only logged
-//	(the capture for TitleId recovery). Point ASTRONEER_PLAYFAB_URL at
-//	the shared shim after the TitleId is recovered and the shim carries
-//	this title's tenant.
-//
-// The contract was read out of the Switch executable; see docs/protocol.md.
+//	platforms/switch/games/switch-nex on port base 23180.
+//	PlayFab UE4 Client API (5EA1.playfabapi.com) — identity, EXO Outfitters
+//	store, QBITS wallet (backed 1:1 by OpenPak Rewards points), customization
+//	inventory, MOTD, and persisted UserData: served by this daemon.
 package main
 
 import (
+	"crypto/subtle"
 	"fmt"
 	"io"
 	"log"
@@ -28,12 +22,18 @@ import (
 
 // Config is every knob, each settable by flag or environment.
 type Config struct {
-	Addr       string // plain HTTP listen address (behind the TLS terminator)
-	HealthAddr string // health listen address
-	NexBase    string // switch-nex NEX port base for this title (auth=base, secure=base+1)
-	NexHost    string // switch-nex host the console is told to dial
-	PlayFabURL string // playfab shim base URL (empty = tenant not configured yet)
-	TitleID    string // Switch title ID this service answers for
+	Addr          string // plain HTTP listen address (behind the TLS terminator)
+	HealthAddr    string // health listen address
+	NexBase       string // switch-nex NEX port base for this title (auth=base, secure=base+1)
+	NexHost       string // switch-nex host the console is told to dial
+	PlayFabURL    string // playfab shim base URL (empty = serve PlayFab locally)
+	TitleID       string // Switch title ID this service answers for
+	NXInternalURL string // nx-baas internal API URL for NSA token verification
+	NXInternalKey string // shared secret for nx-baas internal API
+	RewardsURL    string // OpenPak Rewards base URL
+	RewardsKey    string // OpenPak Rewards X-Internal-Key
+	RewardsGame   string // OpenPak Rewards game slug ("astroneer")
+	StateDir      string // optional state directory for persisted UserData
 }
 
 func main() {
@@ -45,11 +45,14 @@ func main() {
 	{
 		h := http.NewServeMux()
 		h.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok\n") })
+		h.HandleFunc("DELETE /internal/accounts/{id}/data", s.eraseAccount)
 		log.Printf("[astroneer] health on %s", cfg.HealthAddr)
 		listeners.listen(&http.Server{Addr: cfg.HealthAddr, Handler: h})
 	}
 
-	log.Printf("[astroneer] serving HTTP on %s (title %s, nex %s:%s)", cfg.Addr, cfg.TitleID, cfg.NexHost, cfg.NexBase)
+	log.Printf("[astroneer] serving HTTP on %s (title %s, nex %s:%s, catalog=%d, nx=%t, rewards=%t)",
+		cfg.Addr, cfg.TitleID, cfg.NexHost, cfg.NexBase,
+		len(s.playfab.catalog.items), s.playfab.nx != nil, s.playfab.rewards != nil)
 	listeners.listen(&http.Server{Addr: cfg.Addr, Handler: s.handler()})
 	listeners.wait()
 }
@@ -57,6 +60,24 @@ func main() {
 type server struct {
 	cfg     *Config
 	playfab *playfabStub
+}
+
+func (s *server) eraseAccount(w http.ResponseWriter, r *http.Request) {
+	if s.cfg.NXInternalKey != "" {
+		got := r.Header.Get("X-Internal-Key")
+		if subtle.ConstantTimeCompare([]byte(got), []byte(s.cfg.NXInternalKey)) != 1 {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+	}
+	id := strings.TrimSpace(r.PathValue("id"))
+	if id == "" {
+		http.Error(w, "account id required", http.StatusBadRequest)
+		return
+	}
+	removed := s.playfab.userData.eraseAccount(id)
+	log.Printf("[astroneer] erased account data rows=%d", removed)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // handler builds the main HTTP handler. UE4's PlayFabRuntimeSettings in
@@ -110,16 +131,13 @@ func (s *server) handler() http.Handler {
 	})
 }
 
-// readyz reports whether the game's two middleware backends are configured.
-// NEX is ready when switch-nex serves this title's port base; PlayFab is
-// served locally and TitleId-agnostically unless ASTRONEER_PLAYFAB_URL
-// points at the shared shim (post-TitleId-recovery).
+// readyz reports whether the game's middleware backends are configured.
 func (s *server) readyz(w http.ResponseWriter, _ *http.Request) {
 	nex := "unregistered"
 	if s.cfg.NexHost != "" && s.cfg.NexBase != "" {
 		nex = fmt.Sprintf("switch-nex %s:%s (auth=base secure=base+1)", s.cfg.NexHost, s.cfg.NexBase)
 	}
-	pf := "local titleid-agnostic"
+	pf := fmt.Sprintf("local catalog=%d rewards=%t", len(s.playfab.catalog.items), s.playfab.rewards != nil)
 	if s.playfab.url != "" {
 		pf = "proxy " + s.playfab.url
 	}

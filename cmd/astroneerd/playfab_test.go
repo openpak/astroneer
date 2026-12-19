@@ -10,7 +10,12 @@ import (
 )
 
 func testStub() *playfabStub {
-	s := &playfabStub{now: func() time.Time { return time.Date(2026, 10, 27, 12, 0, 0, 0, time.UTC) }}
+	s := &playfabStub{
+		titleID:  "0100E63013E60000",
+		now:      func() time.Time { return time.Date(2026, 10, 27, 12, 0, 0, 0, time.UTC) },
+		catalog:  loadAstroCatalog(),
+		userData: newUserDataStore(""),
+	}
 	s.key = make([]byte, 32)
 	for i := range s.key {
 		s.key[i] = byte(i + 1)
