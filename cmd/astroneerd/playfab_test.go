@@ -231,6 +231,17 @@ func TestDoubleSlashAndExtendedPlayFabFamilies(t *testing.T) {
 	srv := &server{cfg: &Config{TitleID: "0100E63013E60000"}, playfab: testStub()}
 	h := srv.handler()
 
+	// Boot connectivity probe: GET / and HEAD / must answer 200 OK.
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		r := httptest.NewRequest(method, "https://5EA1.playfabapi.com/", nil)
+		r.Host = "5EA1.playfabapi.com"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Fatalf("%s /: status %d, want 200", method, w.Code)
+		}
+	}
+
 	// UE4 PlayFabRuntimeSettings sets ProductionEnvironmentURL with a trailing
 	// slash, so the Switch client sends //Client/...; must answer 200 directly
 	// without http.ServeMux issuing a 307 redirect.

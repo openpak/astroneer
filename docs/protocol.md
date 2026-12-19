@@ -81,6 +81,7 @@ for the registration handoff.
 
 `astroneerd` is the edge service; the game backends live elsewhere:
 
+- `GET /`, `HEAD /` — `200 OK` (`ok`) for ASTRONEER's boot connectivity probe against `https://5EA1.playfabapi.com/`.
 - `GET /healthz` — `ok` (both listeners).
 - `GET /readyz` — title, NEX base, and PlayFab mode (local
   TitleId-agnostic, or shim proxy URL).

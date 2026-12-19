@@ -81,6 +81,18 @@ func (s *server) handler() http.Handler {
 	mux.Handle("/Profile/", s.playfab)
 	mux.Handle("/Economy/", s.playfab)
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+			// ASTRONEER probes GET https://5EA1.playfabapi.com/ on boot to test
+			// PlayFab reachability; a 404 causes the game to stay offline and
+			// skip PlayFab login, EXO Outfitters store, and events.
+			log.Printf("[astroneer] probe %s host=%s path=/ -> 200", r.Method, playfabHostTag(r))
+			w.Header().Set("Content-Type", "text/plain")
+			w.WriteHeader(http.StatusOK)
+			if r.Method == http.MethodGet {
+				_, _ = io.WriteString(w, "ok\n")
+			}
+			return
+		}
 		log.Printf("[astroneer] unhandled %s host=%s path=%s -> 404", r.Method, playfabHostTag(r), r.URL.Path)
 		http.NotFound(w, r)
 	}))
