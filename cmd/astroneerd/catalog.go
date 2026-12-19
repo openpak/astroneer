@@ -84,7 +84,7 @@ func (c *astroCatalog) buildPlayFabCatalog(catVer string, livePrices map[string]
 		}
 		item := map[string]any{
 			"ItemId":                e.ItemID,
-			"ItemClass":             e.ItemClass,
+			"ItemClass":             e.AssetPath,
 			"CatalogVersion":        catVer,
 			"DisplayName":           e.DisplayName,
 			"CustomData":            e.customDataJSON,
@@ -189,7 +189,7 @@ func (c *astroCatalog) buildInventoryInstances(refs []string) []map[string]any {
 			"CatalogVersion": astroCatalogVer,
 		}
 		if e != nil {
-			inst["ItemClass"] = e.ItemClass
+			inst["ItemClass"] = e.AssetPath
 			inst["DisplayName"] = e.DisplayName
 			inst["CustomData"] = e.customDataMap
 		}
@@ -222,7 +222,7 @@ func (c *astroCatalog) buildPurchaseInstances(itemID, catVer string, price int) 
 		"UnitPrice":      price,
 	}
 	if e != nil {
-		primary["ItemClass"] = e.ItemClass
+		primary["ItemClass"] = e.AssetPath
 		primary["DisplayName"] = e.DisplayName
 		primary["CustomData"] = e.customDataMap
 	}
@@ -239,7 +239,7 @@ func (c *astroCatalog) buildPurchaseInstances(itemID, catVer string, price int) 
 				"UnitPrice":        0,
 			}
 			if ce != nil {
-				child["ItemClass"] = ce.ItemClass
+				child["ItemClass"] = ce.AssetPath
 				child["DisplayName"] = ce.DisplayName
 				child["CustomData"] = ce.customDataMap
 			}
@@ -307,7 +307,7 @@ func astroTitleNews() []map[string]any {
 		"FullscreenSegments": []string{},
 	}
 	body, _ := json.Marshal(map[string]any{
-		"Version":                 4,
+		"Version":                 5,
 		"MotDAssociatedReleaseID": "Invalid",
 		"AssociatedReleaseID":     "Invalid",
 		"WidgetType":              "None",
