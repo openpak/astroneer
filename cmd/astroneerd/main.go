@@ -23,6 +23,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 )
 
 // Config is every knob, each settable by flag or environment.
@@ -48,6 +49,23 @@ func main() {
 		listeners.listen(&http.Server{Addr: cfg.HealthAddr, Handler: h})
 	}
 
+	log.Printf("[astroneer] serving HTTP on %s (title %s, nex %s:%s)", cfg.Addr, cfg.TitleID, cfg.NexHost, cfg.NexBase)
+	listeners.listen(&http.Server{Addr: cfg.Addr, Handler: s.handler()})
+	listeners.wait()
+}
+
+type server struct {
+	cfg     *Config
+	playfab *playfabStub
+}
+
+// handler builds the main HTTP handler. UE4's PlayFabRuntimeSettings in
+// ASTRONEER carries a trailing slash on ProductionEnvironmentURL
+// ("https://5EA1.playfabapi.com/"), so the client sends double-slash paths
+// like POST //Client/LoginWithNintendoServiceAccount. Collapsing repeated
+// slashes before http.ServeMux prevents Go's automatic 307 redirect, which
+// Switch libcurl does not follow on POST.
+func (s *server) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok\n") })
 	mux.HandleFunc("/readyz", s.readyz)
@@ -56,14 +74,28 @@ func main() {
 	mux.Handle("/playfab/", s.playfab)
 	mux.Handle("/Client/", s.playfab)
 	mux.Handle("/Authentication/", s.playfab)
-	log.Printf("[astroneer] serving HTTP on %s (title %s, nex %s:%s)", cfg.Addr, cfg.TitleID, cfg.NexHost, cfg.NexBase)
-	listeners.listen(&http.Server{Addr: cfg.Addr, Handler: mux})
-	listeners.wait()
-}
-
-type server struct {
-	cfg     *Config
-	playfab *playfabStub
+	mux.Handle("/Event/", s.playfab)
+	mux.Handle("/CloudScript/", s.playfab)
+	mux.Handle("/Data/", s.playfab)
+	mux.Handle("/File/", s.playfab)
+	mux.Handle("/Profile/", s.playfab)
+	mux.Handle("/Economy/", s.playfab)
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("[astroneer] unhandled %s host=%s path=%s -> 404", r.Method, playfabHostTag(r), r.URL.Path)
+		http.NotFound(w, r)
+	}))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "//") {
+			r2 := r.Clone(r.Context())
+			u := *r.URL
+			for strings.Contains(u.Path, "//") {
+				u.Path = strings.ReplaceAll(u.Path, "//", "/")
+			}
+			r2.URL = &u
+			r = r2
+		}
+		mux.ServeHTTP(w, r)
+	})
 }
 
 // readyz reports whether the game's two middleware backends are configured.

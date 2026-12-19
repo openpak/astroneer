@@ -84,10 +84,15 @@ for the registration handoff.
 - `GET /healthz` — `ok` (both listeners).
 - `GET /readyz` — title, NEX base, and PlayFab mode (local
   TitleId-agnostic, or shim proxy URL).
-- `/Client/*`, `/Authentication/*` — PlayFab API served locally: logins
-  (`LoginWithNintendoServiceAccount`, `LoginWithNintendoSwitchDeviceId`,
-  `LoginWithCustomID`), `GetPlayFabIDsFromNintendoSwitchDeviceIds`,
-  `GetPhotonAuthenticationToken`, `GetEntityToken`, title/user data and
-  account reads; anything else in those families succeeds with empty data
-  and is logged as unimplemented. `/playfab/*` is an alias for the same
-  API (operation with or without the `/Client` segment).
+- `/Client/*`, `/Authentication/*`, `/Event/*`, `/CloudScript/*`, `/Data/*`,
+  `/File/*`, `/Profile/*`, `/Economy/*` — PlayFab API served locally (duplicate
+  leading slashes like `//Client/*` from the trailing-slash
+  `ProductionEnvironmentURL` are normalized before routing so POSTs never
+  receive a 307 redirect): logins (`LoginWithNintendoServiceAccount`,
+  `LoginWithNintendoSwitchDeviceId`, `LoginWithCustomID`),
+  `GetPlayFabIDsFromNintendoSwitchDeviceIds`, `GetPhotonAuthenticationToken`,
+  `GetEntityToken`, title/user/account/news/inventory/catalog/store reads,
+  `UpdateUserData`, `ExecuteCloudScript`, and event writes; anything else in
+  those families succeeds with empty data and is logged as unimplemented.
+  `/playfab/*` is an alias for the same API (operation with or without the
+  `/Client` segment).

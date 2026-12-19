@@ -226,3 +226,41 @@ func TestProxyModePreserved(t *testing.T) {
 		t.Fatalf("proxy: status %d body %q", w.Code, w.Body.String())
 	}
 }
+
+func TestDoubleSlashAndExtendedPlayFabFamilies(t *testing.T) {
+	srv := &server{cfg: &Config{TitleID: "0100E63013E60000"}, playfab: testStub()}
+	h := srv.handler()
+
+	// UE4 PlayFabRuntimeSettings sets ProductionEnvironmentURL with a trailing
+	// slash, so the Switch client sends //Client/...; must answer 200 directly
+	// without http.ServeMux issuing a 307 redirect.
+	cases := []struct {
+		path, body string
+	}{
+		{"//Client/LoginWithNintendoServiceAccount", `{"TitleId":"5EA1","IdentityToken":"tok-dbl","CreateAccount":true}`},
+		{"//Client/GetTitleData", `{"TitleId":"5EA1"}`},
+		{"//Client/GetTitleNews", `{"TitleId":"5EA1"}`},
+		{"//Client/GetUserInventory", `{"TitleId":"5EA1"}`},
+		{"//Client/GetCatalogItems", `{"TitleId":"5EA1"}`},
+		{"//Client/GetStoreItems", `{"TitleId":"5EA1","StoreId":"main"}`},
+		{"//Client/UpdateUserData", `{"Data":{"k":"v"}}`},
+		{"//Client/ExecuteCloudScript", `{"FunctionName":"TestFn"}`},
+		{"//Authentication/GetEntityToken", `{}`},
+		{"//Event/WriteTelemetryEvents", `{"Events":[]}`},
+		{"//Event/WriteEvents", `{"Events":[]}`},
+		{"//Client/WritePlayerEvent", `{"EventName":"test"}`},
+	}
+	for _, c := range cases {
+		r := httptest.NewRequest(http.MethodPost, "https://5EA1.playfabapi.com"+c.path, strings.NewReader(c.body))
+		r.Host = "5EA1.playfabapi.com"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 200 {
+			t.Errorf("%s: status %d, want 200 (%s)", c.path, w.Code, w.Body.String())
+			continue
+		}
+		if e := decodeEnvelope(t, w); e.Code != 200 {
+			t.Errorf("%s: envelope code %d", c.path, e.Code)
+		}
+	}
+}

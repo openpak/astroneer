@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -127,23 +128,44 @@ func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 		s.photonToken(rec, r)
 	case "/Client/GetTitleData":
 		s.staticData(rec, r, map[string]any{"Data": map[string]string{}})
+	case "/Client/GetTitleNews":
+		s.staticData(rec, r, map[string]any{"News": []any{}})
 	case "/Client/GetUserData", "/Client/GetUserReadOnlyData":
 		s.staticData(rec, r, map[string]any{"Data": map[string]any{}, "DataVersion": 0})
+	case "/Client/UpdateUserData":
+		s.staticData(rec, r, map[string]any{"DataVersion": 1})
+	case "/Client/GetUserInventory":
+		s.staticData(rec, r, map[string]any{
+			"Inventory":                    []any{},
+			"VirtualCurrency":              map[string]int{},
+			"VirtualCurrencyRechargeTimes": map[string]any{},
+		})
+	case "/Client/GetCatalogItems":
+		s.staticData(rec, r, map[string]any{"Catalog": []any{}})
+	case "/Client/GetStoreItems":
+		s.staticData(rec, r, map[string]any{"Store": []any{}})
+	case "/Client/ExecuteCloudScript":
+		s.executeCloudScript(rec, r)
 	case "/Client/GetPlayerCombinedInfo":
 		s.combinedInfo(rec, r)
 	case "/Client/GetAccountInfo":
 		s.accountInfo(rec, r)
 	case "/Authentication/GetEntityToken":
 		s.entityToken(rec, r)
+	case "/Event/WriteEvents", "/Event/WriteTelemetryEvents":
+		s.staticData(rec, r, map[string]any{"AssignedEventIds": []string{}})
+	case "/Client/WritePlayerEvent", "/Client/WriteTitleEvent":
+		s.staticData(rec, r, map[string]any{"EventId": ""})
 	default:
 		// Unknown operation, well-formed envelope: answer success with empty
 		// data so the client proceeds independent of TitleId, and log the
-		// operation so the capture shows what to implement next.
+		// operation (plus top-level request key names only) so the capture
+		// shows what to implement next.
 		var in map[string]any
 		if !playfabDecode(rec, r, &in) {
 			return
 		}
-		log.Printf("[astroneer] playfab unimplemented %s (empty success)", path)
+		log.Printf("[astroneer] playfab unimplemented %s keys=%v (empty success)", path, sortedKeys(in))
 		playfabSuccess(rec, map[string]any{})
 	}
 }
@@ -154,7 +176,7 @@ func splitPlayFab(path string) (family, operation string, ok bool) {
 		return "", "", false
 	}
 	switch parts[1] {
-	case "Client", "Authentication":
+	case "Client", "Authentication", "Event", "CloudScript", "Data", "File", "Profile", "Economy":
 	default:
 		return "", "", false
 	}
@@ -314,6 +336,39 @@ func (s *playfabStub) staticData(w http.ResponseWriter, r *http.Request, data ma
 		return
 	}
 	playfabSuccess(w, data)
+}
+
+func (s *playfabStub) executeCloudScript(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		FunctionName string `json:"FunctionName"`
+	}
+	if !playfabDecode(w, r, &in) {
+		return
+	}
+	log.Printf("[astroneer] playfab CloudScript FunctionName=%q (empty success)", in.FunctionName)
+	playfabSuccess(w, map[string]any{
+		"FunctionName":           in.FunctionName,
+		"Revision":               1,
+		"FunctionResult":         map[string]any{},
+		"Logs":                   []any{},
+		"ExecutionTimeSeconds":   0.001,
+		"ProcessorTimeSeconds":   0.001,
+		"MemoryConsumedBytes":    0,
+		"APIRequestsIssued":      0,
+		"HttpRequestsIssued":     0,
+	})
+}
+
+func sortedKeys(m map[string]any) []string {
+	if len(m) == 0 {
+		return nil
+	}
+	ks := make([]string, 0, len(m))
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
 }
 
 func (s *playfabStub) getIDsFromSwitchDevices(w http.ResponseWriter, r *http.Request) {

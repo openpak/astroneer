@@ -1,5 +1,10 @@
 # Changelog — astroneer
 
+## Unreleased
+
+- `astroneerd`: normalize duplicate slashes in incoming URL paths (e.g. `POST //Client/...` produced by the UE4 PlayFab plugin's trailing-slash `ProductionEnvironmentURL`) before `http.ServeMux` so Go does not emit `307 Temporary Redirect` on POST requests.
+- `astroneerd`: accept and shape additional PlayFab families (`/Event/`, `/CloudScript/`, `/Data/`, `/File/`, `/Profile/`, `/Economy/`) plus `GetTitleNews`, `GetUserInventory`, `GetCatalogItems`, `GetStoreItems`, `UpdateUserData`, `ExecuteCloudScript`, and event write endpoints; log unhandled paths and unknown operation key names.
+
 ## v0.2.3 — 2026-12-14
 
 - Handle termination during service restarts. Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
