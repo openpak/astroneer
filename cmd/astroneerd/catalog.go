@@ -292,7 +292,7 @@ func astroTitleDataMap() map[string]string {
 
 // astroTitleNews returns a live player-friendly MOTD in ASTRONEER's
 // AstroMessageOfTheDayData JSON schema (Version 4 / 5 are accepted by
-// v1.44.3.0) so the main menu shows live OpenPak community news instead of
+// v1.47.12.0) so the main menu shows live OpenPak community news instead of
 // the offline fallback message.
 func astroTitleNews() []map[string]any {
 	en := map[string]any{

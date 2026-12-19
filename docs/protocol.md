@@ -61,8 +61,8 @@ for the registration handoff.
     `"NintendoSwitch"` to `CurrencyStore: "SwitchCurrencyStore"` and
     `ItemStore: "SwitchItemStore"`.
   - `GetTitleNews` returns an `AstroMessageOfTheDayData` JSON payload.
-  - `GetCatalogItems` serves the embedded 600-item `v1.44.3.0` catalog (37 base
-    + 563 unlockables across suits, palettes, visors, hats, masks, emotes,
+  - `GetCatalogItems` serves the embedded 605-item `v1.47.12.0` catalog (37 base
+    + 568 unlockables across suits, palettes, visors, hats, masks, emotes,
     bundles, and photo filters) with exact UE4 `AssetPath`s, bundle
     definitions, featured tags, and live OpenPak Rewards prices (`"QB"`).
   - `GetStoreItems` returns an empty store for `SwitchCurrencyStore` (no paid

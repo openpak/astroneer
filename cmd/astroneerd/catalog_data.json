@@ -1,5 +1,669 @@
 [
   {
+    "item_id": "10yrAnniBundle",
+    "display_name": "10th Anniversary Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/10yrAnniBundle.10yrAnniBundle",
+    "origin": "store",
+    "default_price": 160,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_stars",
+    "bundled_items": [
+      "Hat_GildedWreath",
+      "Palette_Character_Gilded_Marble",
+      "Visor_Gilded_Marble"
+    ]
+  },
+  {
+    "item_id": "AbyssalAnglerBundle",
+    "display_name": "Deep Space Diver Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/AbyssalAnglerBundle.AbyssalAnglerBundle",
+    "origin": "store",
+    "default_price": 160,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_glacio",
+    "bundled_items": [
+      "Hat_FishAngler",
+      "Mask_FishAngler",
+      "Palette_Character_Abyssal_Scales"
+    ]
+  },
+  {
+    "item_id": "BoxBotBundle",
+    "display_name": "Automaton Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/BoxBotBundle.BoxBotBundle",
+    "origin": "store",
+    "default_price": 220,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_terran",
+    "bundled_items": [
+      "BoxBotSuit",
+      "Palette_Character_Metal_Red",
+      "Visor_PAL_Red"
+    ]
+  },
+  {
+    "item_id": "BumbleBundle",
+    "display_name": "Bumble Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/BumbleBundle.BumbleBundle",
+    "origin": "store",
+    "default_price": 160,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_terran",
+    "bundled_items": [
+      "Hat_Antennae",
+      "Palette_Character_Bee",
+      "Visor_Honeycomb"
+    ]
+  },
+  {
+    "item_id": "DigitalDimensionBundle",
+    "display_name": "Digital Dimension Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DigitalDimensionBundle.DigitalDimensionBundle",
+    "origin": "store",
+    "default_price": 160,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_stars",
+    "bundled_items": [
+      "Mask_Neo_Sunglasses",
+      "Palette_Character_BlackLeather",
+      "Visor_Binary_Vision"
+    ]
+  },
+  {
+    "item_id": "DragonBundle",
+    "display_name": "Dragon's Hoard",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DragonBundle.DragonBundle",
+    "origin": "store",
+    "default_price": 160,
+    "tags": [
+      "TAG_Featured"
+    ],
+    "featured_background": "feature_bg_calidor",
+    "bundled_items": [
+      "Hat_Looking_Sharp",
+      "Mask_Firebreather",
+      "Palette_Character_Dragon-Green"
+    ]
+  },
+  {
+    "item_id": "DryadBundle",
+    "display_name": "Solstice Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DryadBundle.DryadBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Dryad",
+      "Palette_Character_Dryad",
+      "Visor_Dryad"
+    ]
+  },
+  {
+    "item_id": "EXOTechBundle",
+    "display_name": "EXO Tech Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/EXOTechBundle.EXOTechBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Mecha_Crab",
+      "Palette_Character_Circuitry3",
+      "Visor_Screen_Red_Error"
+    ]
+  },
+  {
+    "item_id": "ExtraLifeBundle",
+    "display_name": "Extra Life MK II Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ExtraLifeBundle.ExtraLifeBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_ExtraLife",
+      "Visor_Occluded_ExtraLife"
+    ]
+  },
+  {
+    "item_id": "ExtraLifeBundle2",
+    "display_name": "Extra Life MK II Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ExtraLifeBundle2.ExtraLifeBundle2",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_ExtraLife2",
+      "Visor_Occluded_ExtraLife2"
+    ]
+  },
+  {
+    "item_id": "FlowerBundle",
+    "display_name": "Flower Power",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/FlowerBundle.FlowerBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Flower_Pot",
+      "Mask_Sunflower",
+      "Palette_Character_Stem"
+    ]
+  },
+  {
+    "item_id": "GingerbreadBundle",
+    "display_name": "Gingerbread Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/GingerbreadBundle.GingerbreadBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Crown_Gumdrop",
+      "Palette_Character_Gingerbread",
+      "Visor_Gingerbread"
+    ]
+  },
+  {
+    "item_id": "GraphicHalftoneBundle",
+    "display_name": "Off-panel Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/GraphicHalftoneBundle.GraphicHalftoneBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Graphic_Halftone",
+      "Visor_Graphic_Buddy"
+    ]
+  },
+  {
+    "item_id": "HeavyMetalBundle",
+    "display_name": "Heavy Metal Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/HeavyMetalBundle.HeavyMetalBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Metal_Full_Blue",
+      "Palette_Character_Metal_Full_Fuscia",
+      "Palette_Character_Metal_Full_Green",
+      "Palette_Character_Metal_Full_Grey",
+      "Palette_Character_Metal_Full_Orange",
+      "Palette_Character_Metal_Full_Red",
+      "Palette_Character_Metal_Full_Teal",
+      "Palette_Character_Metal_Full_Yellow"
+    ]
+  },
+  {
+    "item_id": "IceBundle",
+    "display_name": "Arctic Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/IceBundle.IceBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Crown_Snowflake",
+      "Palette_Character_Ice",
+      "Visor_Snowglobe"
+    ]
+  },
+  {
+    "item_id": "IceKnightBundle",
+    "display_name": "All-knighter",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/IceKnightBundle.IceKnightBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_IceKnight",
+      "Mask_IceKnight",
+      "Palette_Character_IceKnight"
+    ]
+  },
+  {
+    "item_id": "KnittedBundle",
+    "display_name": "Cozy Time Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/KnittedBundle.KnittedBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Mask_ButtonEyes",
+      "Palette_Character_Knitted",
+      "Visor_KnittedSpiral"
+    ]
+  },
+  {
+    "item_id": "LTEAutomation2022Bundle",
+    "display_name": "Ampp Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomation2022Bundle.LTEAutomation2022Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Mask_Cog_Monocle",
+      "Palette_Character_Hammered_Copper"
+    ]
+  },
+  {
+    "item_id": "LTEAutomation2023Bundle",
+    "display_name": "Ampp Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomation2023Bundle.LTEAutomation2023Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Mask_ScanVisor",
+      "Palette_Character_Binary_Dots",
+      "Thinking"
+    ]
+  },
+  {
+    "item_id": "LTEAutomationBundle",
+    "display_name": "Ampp Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomationBundle.LTEAutomationBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_CogHawk",
+      "Mask_SafetyGoggles",
+      "Visor_Cogs"
+    ]
+  },
+  {
+    "item_id": "LTEFall2021Bundle",
+    "display_name": "Biofuel Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2021Bundle.LTEFall2021Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Pumpkin",
+      "Palette_Character_Halloween",
+      "Visor_HalloweenSkull",
+      "Visor_HalloweenSkull_Purple",
+      "Visor_Pumpkin"
+    ]
+  },
+  {
+    "item_id": "LTEFall2022Bundle",
+    "display_name": "Biofuel Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2022Bundle.LTEFall2022Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Dance_SquareDance",
+      "Hat_Straw"
+    ]
+  },
+  {
+    "item_id": "LTEFall2023Bundle",
+    "display_name": "Biofuel Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2023Bundle.LTEFall2023Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Snail_Farmer",
+      "LeafPile",
+      "Visor_Pollen"
+    ]
+  },
+  {
+    "item_id": "LTEHoliday2021Bundle",
+    "display_name": "Holiday Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2021Bundle.LTEHoliday2021Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Bow_Holiday",
+      "Palette_Character_Presents_Holiday",
+      "Visor_Ornament_Holiday"
+    ]
+  },
+  {
+    "item_id": "LTEHoliday2022Bundle",
+    "display_name": "Holiday Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2022Bundle.LTEHoliday2022Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Beanie",
+      "Mask_Scarf"
+    ]
+  },
+  {
+    "item_id": "LTEHoliday2023Bundle",
+    "display_name": "Holiday Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2023Bundle.LTEHoliday2023Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Holiday_Mistletoe",
+      "Palette_Character_Lights_Carbonated",
+      "Shiver"
+    ]
+  },
+  {
+    "item_id": "LTESpring2022Bundle",
+    "display_name": "Salvage Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTESpring2022Bundle.LTESpring2022Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Cable_Hair",
+      "Palette_Character_Scrapper_02"
+    ]
+  },
+  {
+    "item_id": "LTESpring2023Bundle",
+    "display_name": "Salvage Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTESpring2023Bundle.LTESpring2023Bundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Cone_Traffic",
+      "Palette_Character_Scrapper_03",
+      "StopSign"
+    ]
+  },
+  {
+    "item_id": "LeekBundle",
+    "display_name": "Secret Leeks",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LeekBundle.LeekBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Leek",
+      "Palette_Character_Leek",
+      "Visor_Graphic_Leek"
+    ]
+  },
+  {
+    "item_id": "LunarBundle",
+    "display_name": "Lunar New Year Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LunarBundle.LunarBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Lunar_Lantern",
+      "Palette_Character_Lunar_Scales",
+      "Visor_Lunar_Knot"
+    ]
+  },
+  {
+    "item_id": "PALBundle",
+    "display_name": "P.A.L. Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PALBundle.PALBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_PAL",
+      "Visor_PAL"
+    ]
+  },
+  {
+    "item_id": "PowerBundle",
+    "display_name": "Power Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PowerBundle.PowerBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Power",
+      "Visor_Occluded_Prime_Orange"
+    ]
+  },
+  {
+    "item_id": "PrideVisorBundle",
+    "display_name": "Pride Visors Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PrideVisorBundle.PrideVisorBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Visor_Pride_01",
+      "Visor_Pride_02",
+      "Visor_Pride_03",
+      "Visor_Pride_04",
+      "Visor_Pride_05",
+      "Visor_Pride_06",
+      "Visor_Pride_07"
+    ]
+  },
+  {
+    "item_id": "PrideVisorBundle2",
+    "display_name": "Pride Visors Bundle II",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PrideVisorBundle2.PrideVisorBundle2",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Visor_Pride_08",
+      "Visor_Pride_09"
+    ]
+  },
+  {
+    "item_id": "PunkBundle",
+    "display_name": "Gl!tchpunk",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PunkBundle.PunkBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_PunkHawk",
+      "Mask_Xsmile",
+      "Palette_Character_Punk_Pattern"
+    ]
+  },
+  {
+    "item_id": "RecruitBundle",
+    "display_name": "Recruit Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/RecruitBundle.RecruitBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_AstroRecruit",
+      "Visor_OrbitalsLogo_Blue"
+    ]
+  },
+  {
+    "item_id": "RobotBundle",
+    "display_name": "Robot Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/RobotBundle.RobotBundle",
+    "origin": "store",
+    "default_price": 220,
+    "bundled_items": [
+      "Dance_Robot",
+      "RobotSuit",
+      "Visor_Emoji_Blue"
+    ]
+  },
+  {
+    "item_id": "SalvageBundle",
+    "display_name": "Salvage Throwback Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SalvageBundle.SalvageBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Scrapper",
+      "Mask_ScrapperVisor",
+      "Palette_Character_Scrapper"
+    ]
+  },
+  {
+    "item_id": "SnailBundle",
+    "display_name": "Snail Palette Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SnailBundle.SnailBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Snail_Atrox",
+      "Palette_Character_Snail_Calidor",
+      "Palette_Character_Snail_Desolo",
+      "Palette_Character_Snail_Glacio",
+      "Palette_Character_Snail_Novus",
+      "Palette_Character_Snail_Sylva",
+      "Palette_Character_Snail_Vesania"
+    ]
+  },
+  {
+    "item_id": "SnailFarmerBundle",
+    "display_name": "Snail Farmer",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SnailFarmerBundle.SnailFarmerBundle",
+    "origin": "store",
+    "default_price": 220,
+    "bundled_items": [
+      "BubbleSuit",
+      "Hat_Beanie"
+    ]
+  },
+  {
+    "item_id": "SpaceWizardBundle",
+    "display_name": "Tychomancy Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SpaceWizardBundle.SpaceWizardBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_ArmillarySphere",
+      "Mask_GoldenNose",
+      "Palette_Character_Wizard_Stars_2"
+    ]
+  },
+  {
+    "item_id": "SummerBundle",
+    "display_name": "Summer Sun Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SummerBundle.SummerBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Sunrise",
+      "Palette_Character_Sunset",
+      "Visor_Sunrise",
+      "Visor_Sunset"
+    ]
+  },
+  {
+    "item_id": "ToadstoolBundle",
+    "display_name": "Funguy Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ToadstoolBundle.ToadstoolBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Toadstool",
+      "Palette_Character_Toadstool",
+      "Visor_Toadstool"
+    ]
+  },
+  {
+    "item_id": "TunicBundle",
+    "display_name": "Tunic Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/TunicBundle.TunicBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Palette_Character_Tunic",
+      "Visor_Gemstone_Cut_Green"
+    ]
+  },
+  {
+    "item_id": "VampireBundle",
+    "display_name": "D-sanguine-8",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VampireBundle.VampireBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Vampire",
+      "Palette_Character_Vampire",
+      "Visor_Vampire"
+    ]
+  },
+  {
+    "item_id": "VinylRecordBundle",
+    "display_name": "Wip",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VinylRecordBundle.VinylRecordBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Headphones_Lofi"
+    ]
+  },
+  {
+    "item_id": "VisorsBundle",
+    "display_name": "Visors Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VisorsBundle.VisorsBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Visor_Graphic_A_Globe",
+      "Visor_Graphic_Exo_Logo",
+      "Visor_Graphic_SES_Logo",
+      "Visor_Graphic_Ship_Emblem"
+    ]
+  },
+  {
+    "item_id": "WesternBundle",
+    "display_name": "Pard'ner Pack",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/WesternBundle.WesternBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "FingerGuns",
+      "Hat_Cowboy_1",
+      "Hat_Cowboy_2",
+      "Mask_Bandana"
+    ]
+  },
+  {
+    "item_id": "WizardBundle",
+    "display_name": "Astromancy Bundle",
+    "item_class": "bundle",
+    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/WizardBundle.WizardBundle",
+    "origin": "store",
+    "default_price": 160,
+    "bundled_items": [
+      "Hat_Wizard",
+      "Palette_Character_Wizard_Stars",
+      "Visor_Wizard"
+    ]
+  },
+  {
     "item_id": "AridSuit",
     "display_name": "Radiated Suit",
     "item_class": "suit",
@@ -367,7 +1031,7 @@
     "item_id": "Palette_Character_Anniversary_1",
     "display_name": "Liminal Leak",
     "item_class": "palette",
-    "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_Anniversary_1.Palette_Character_Anniversary",
+    "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_Anniversary_1.Palette_Character_Anniversary_1",
     "origin": "store",
     "default_price": 35
   },
@@ -698,6 +1362,14 @@
     "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_GalaxyPurple.Palette_Character_GalaxyPurple",
     "origin": "earned",
     "default_price": 45
+  },
+  {
+    "item_id": "Palette_Character_Gilded_Marble",
+    "display_name": "Statuesque",
+    "item_class": "palette",
+    "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_Gilded_Marble.Palette_Character_Gilded_Marble",
+    "origin": "store",
+    "default_price": 35
   },
   {
     "item_id": "Palette_Character_Gingerbread",
@@ -1575,7 +2247,7 @@
     "item_id": "Palette_Character_Wizard_Stars_2",
     "display_name": "Space Magic",
     "item_class": "palette",
-    "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_Wizard_Stars_2.Palette_Character_Wizard_Stars",
+    "asset_path": "/Game/Globals/CharacterCustomization/CharacterPalettes/Palette_Character_Wizard_Stars_2.Palette_Character_Wizard_Stars_2",
     "origin": "store",
     "default_price": 35
   },
@@ -1623,7 +2295,7 @@
     "item_id": "Visor_Anniversary_1",
     "display_name": "Baublegum",
     "item_class": "visor",
-    "asset_path": "/Game/Globals/CharacterCustomization/VisorColors/Visor_Anniversary_1.Visor_Anniversary",
+    "asset_path": "/Game/Globals/CharacterCustomization/VisorColors/Visor_Anniversary_1.Visor_Anniversary_1",
     "origin": "store",
     "default_price": 35
   },
@@ -1912,6 +2584,14 @@
     "display_name": "Valuable View",
     "item_class": "visor",
     "asset_path": "/Game/Globals/CharacterCustomization/VisorColors/Visor_Gemstone_Cut_Green.Visor_Gemstone_Cut_Green",
+    "origin": "store",
+    "default_price": 35
+  },
+  {
+    "item_id": "Visor_Gilded_Marble",
+    "display_name": "Anniversary Gold",
+    "item_class": "visor",
+    "asset_path": "/Game/Globals/CharacterCustomization/VisorColors/Visor_Gilded_Marble.Visor_Gilded_Marble",
     "origin": "store",
     "default_price": 35
   },
@@ -2455,7 +3135,7 @@
     "item_id": "Hat_Anniversary_1",
     "display_name": "Explosive Personality",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Anniversary_1.Hat_Anniversary",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Anniversary_1.Hat_Anniversary_1",
     "origin": "store",
     "default_price": 55
   },
@@ -2511,7 +3191,7 @@
     "item_id": "Hat_Birthday_1",
     "display_name": "Anniversary Item MK I",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_1.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_1.Hat_Birthday_1",
     "origin": "store",
     "default_price": 55
   },
@@ -2519,7 +3199,7 @@
     "item_id": "Hat_Birthday_2",
     "display_name": "Anniversary Item MK II",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_2.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_2.Hat_Birthday_2",
     "origin": "store",
     "default_price": 55
   },
@@ -2527,7 +3207,7 @@
     "item_id": "Hat_Birthday_3",
     "display_name": "Anniversary Item MK III",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_3.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_3.Hat_Birthday_3",
     "origin": "store",
     "default_price": 55
   },
@@ -2535,7 +3215,7 @@
     "item_id": "Hat_Birthday_4",
     "display_name": "Anniversary Item MK IV",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_4.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_4.Hat_Birthday_4",
     "origin": "store",
     "default_price": 55
   },
@@ -2543,7 +3223,7 @@
     "item_id": "Hat_Birthday_5",
     "display_name": "Anniversary Item MK V",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_5.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_5.Hat_Birthday_5",
     "origin": "store",
     "default_price": 55
   },
@@ -2551,7 +3231,7 @@
     "item_id": "Hat_Birthday_6",
     "display_name": "Anniversary Item MK VI",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_6.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_6.Hat_Birthday_6",
     "origin": "store",
     "default_price": 55
   },
@@ -2559,7 +3239,15 @@
     "item_id": "Hat_Birthday_7",
     "display_name": "Anniversary Item MK VII",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_7.Hat_Birthday",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_7.Hat_Birthday_7",
+    "origin": "store",
+    "default_price": 55
+  },
+  {
+    "item_id": "Hat_Birthday_8",
+    "display_name": "Anniversary Item MK VIII",
+    "item_class": "hat",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Birthday_8.Hat_Birthday_8",
     "origin": "store",
     "default_price": 55
   },
@@ -2679,7 +3367,7 @@
     "item_id": "Hat_Construction_2",
     "display_name": "Safety Hard Hat Mk II",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Construction_2.Hat_Construction",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Construction_2.Hat_Construction_2",
     "origin": "store",
     "default_price": 55
   },
@@ -2687,7 +3375,7 @@
     "item_id": "Hat_Cowboy_1",
     "display_name": "Deep Space Desperado",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Cowboy_1.Hat_Cowboy",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Cowboy_1.Hat_Cowboy_1",
     "origin": "store",
     "default_price": 55
   },
@@ -2695,7 +3383,7 @@
     "item_id": "Hat_Cowboy_2",
     "display_name": "Ten-gallon Tech",
     "item_class": "hat",
-    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Cowboy_2.Hat_Cowboy",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_Cowboy_2.Hat_Cowboy_2",
     "origin": "store",
     "default_price": 55
   },
@@ -2816,6 +3504,14 @@
     "display_name": "Mutation",
     "item_class": "hat",
     "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_FungusTendril.Hat_FungusTendril",
+    "origin": "store",
+    "default_price": 55
+  },
+  {
+    "item_id": "Hat_GildedWreath",
+    "display_name": "Stellar Corona",
+    "item_class": "hat",
+    "asset_path": "/Game/Globals/CharacterCustomization/Hats/Hat_GildedWreath.Hat_GildedWreath",
     "origin": "store",
     "default_price": 55
   },
@@ -3335,7 +4031,7 @@
     "item_id": "Mask_BugHorns_2",
     "display_name": "Spiked",
     "item_class": "mask",
-    "asset_path": "/Game/Globals/CharacterCustomization/Masks/Mask_BugHorns_2.Mask_BugHorns",
+    "asset_path": "/Game/Globals/CharacterCustomization/Masks/Mask_BugHorns_2.Mask_BugHorns_2",
     "origin": "store",
     "default_price": 55
   },
@@ -3343,7 +4039,7 @@
     "item_id": "Mask_BugHorns_3",
     "display_name": "Grazers",
     "item_class": "mask",
-    "asset_path": "/Game/Globals/CharacterCustomization/Masks/Mask_BugHorns_3.Mask_BugHorns",
+    "asset_path": "/Game/Globals/CharacterCustomization/Masks/Mask_BugHorns_3.Mask_BugHorns_3",
     "origin": "store",
     "default_price": 55
   },
@@ -4386,653 +5082,6 @@
     "asset_path": "/Game/Globals/CharacterCustomization/Emotes/Yes.Yes",
     "origin": "base",
     "default_price": 0
-  },
-  {
-    "item_id": "AbyssalAnglerBundle",
-    "display_name": "Deep Space Diver Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/AbyssalAnglerBundle.AbyssalAnglerBundle",
-    "origin": "store",
-    "default_price": 160,
-    "tags": [
-      "TAG_Featured"
-    ],
-    "featured_background": "feature_bg_glacio",
-    "bundled_items": [
-      "Hat_FishAngler",
-      "Mask_FishAngler",
-      "Palette_Character_Abyssal_Scales"
-    ]
-  },
-  {
-    "item_id": "BoxBotBundle",
-    "display_name": "Automaton Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/BoxBotBundle.BoxBotBundle",
-    "origin": "store",
-    "default_price": 220,
-    "tags": [
-      "TAG_Featured"
-    ],
-    "featured_background": "feature_bg_terran",
-    "bundled_items": [
-      "BoxBotSuit",
-      "Palette_Character_Metal_Red",
-      "Visor_PAL_Red"
-    ]
-  },
-  {
-    "item_id": "BumbleBundle",
-    "display_name": "Bumble Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/BumbleBundle.BumbleBundle",
-    "origin": "store",
-    "default_price": 160,
-    "tags": [
-      "TAG_Featured"
-    ],
-    "featured_background": "feature_bg_terran",
-    "bundled_items": [
-      "Hat_Antennae",
-      "Palette_Character_Bee",
-      "Visor_Honeycomb"
-    ]
-  },
-  {
-    "item_id": "DigitalDimensionBundle",
-    "display_name": "Digital Dimension Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DigitalDimensionBundle.DigitalDimensionBundle",
-    "origin": "store",
-    "default_price": 160,
-    "tags": [
-      "TAG_Featured"
-    ],
-    "featured_background": "feature_bg_stars",
-    "bundled_items": [
-      "Mask_Neo_Sunglasses",
-      "Palette_Character_BlackLeather",
-      "Visor_Binary_Vision"
-    ]
-  },
-  {
-    "item_id": "DragonBundle",
-    "display_name": "Dragon's Hoard",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DragonBundle.DragonBundle",
-    "origin": "store",
-    "default_price": 160,
-    "tags": [
-      "TAG_Featured"
-    ],
-    "featured_background": "feature_bg_calidor",
-    "bundled_items": [
-      "Hat_Looking_Sharp",
-      "Mask_Firebreather",
-      "Palette_Character_Dragon-Green"
-    ]
-  },
-  {
-    "item_id": "DryadBundle",
-    "display_name": "Solstice Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/DryadBundle.DryadBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Dryad",
-      "Palette_Character_Dryad",
-      "Visor_Dryad"
-    ]
-  },
-  {
-    "item_id": "EXOTechBundle",
-    "display_name": "EXO Tech Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/EXOTechBundle.EXOTechBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Mecha_Crab",
-      "Palette_Character_Circuitry3",
-      "Visor_Screen_Red_Error"
-    ]
-  },
-  {
-    "item_id": "ExtraLifeBundle",
-    "display_name": "Extra Life MK II Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ExtraLifeBundle.ExtraLifeBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_ExtraLife",
-      "Visor_Occluded_ExtraLife"
-    ]
-  },
-  {
-    "item_id": "ExtraLifeBundle2",
-    "display_name": "Extra Life MK II Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ExtraLifeBundle2.ExtraLifeBundle2",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_ExtraLife2",
-      "Visor_Occluded_ExtraLife2"
-    ]
-  },
-  {
-    "item_id": "FlowerBundle",
-    "display_name": "Flower Power",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/FlowerBundle.FlowerBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Flower_Pot",
-      "Mask_Sunflower",
-      "Palette_Character_Stem"
-    ]
-  },
-  {
-    "item_id": "GingerbreadBundle",
-    "display_name": "Gingerbread Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/GingerbreadBundle.GingerbreadBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Crown_Gumdrop",
-      "Palette_Character_Gingerbread",
-      "Visor_Gingerbread"
-    ]
-  },
-  {
-    "item_id": "GraphicHalftoneBundle",
-    "display_name": "Off-panel Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/GraphicHalftoneBundle.GraphicHalftoneBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Graphic_Halftone",
-      "Visor_Graphic_Buddy"
-    ]
-  },
-  {
-    "item_id": "HeavyMetalBundle",
-    "display_name": "Heavy Metal Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/HeavyMetalBundle.HeavyMetalBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Metal_Full_Blue",
-      "Palette_Character_Metal_Full_Fuscia",
-      "Palette_Character_Metal_Full_Green",
-      "Palette_Character_Metal_Full_Grey",
-      "Palette_Character_Metal_Full_Orange",
-      "Palette_Character_Metal_Full_Red",
-      "Palette_Character_Metal_Full_Teal",
-      "Palette_Character_Metal_Full_Yellow"
-    ]
-  },
-  {
-    "item_id": "IceBundle",
-    "display_name": "Arctic Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/IceBundle.IceBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Crown_Snowflake",
-      "Palette_Character_Ice",
-      "Visor_Snowglobe"
-    ]
-  },
-  {
-    "item_id": "IceKnightBundle",
-    "display_name": "All-knighter",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/IceKnightBundle.IceKnightBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_IceKnight",
-      "Mask_IceKnight",
-      "Palette_Character_IceKnight"
-    ]
-  },
-  {
-    "item_id": "KnittedBundle",
-    "display_name": "Cozy Time Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/KnittedBundle.KnittedBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Mask_ButtonEyes",
-      "Palette_Character_Knitted",
-      "Visor_KnittedSpiral"
-    ]
-  },
-  {
-    "item_id": "LTEAutomation2022Bundle",
-    "display_name": "Ampp Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomation2022Bundle.LTEAutomation2022Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Mask_Cog_Monocle",
-      "Palette_Character_Hammered_Copper"
-    ]
-  },
-  {
-    "item_id": "LTEAutomation2023Bundle",
-    "display_name": "Ampp Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomation2023Bundle.LTEAutomation2023Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Mask_ScanVisor",
-      "Palette_Character_Binary_Dots",
-      "Thinking"
-    ]
-  },
-  {
-    "item_id": "LTEAutomationBundle",
-    "display_name": "Ampp Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEAutomationBundle.LTEAutomationBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_CogHawk",
-      "Mask_SafetyGoggles",
-      "Visor_Cogs"
-    ]
-  },
-  {
-    "item_id": "LTEFall2021Bundle",
-    "display_name": "Biofuel Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2021Bundle.LTEFall2021Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Pumpkin",
-      "Palette_Character_Halloween",
-      "Visor_HalloweenSkull",
-      "Visor_HalloweenSkull_Purple",
-      "Visor_Pumpkin"
-    ]
-  },
-  {
-    "item_id": "LTEFall2022Bundle",
-    "display_name": "Biofuel Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2022Bundle.LTEFall2022Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Dance_SquareDance",
-      "Hat_Straw"
-    ]
-  },
-  {
-    "item_id": "LTEFall2023Bundle",
-    "display_name": "Biofuel Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEFall2023Bundle.LTEFall2023Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Snail_Farmer",
-      "LeafPile",
-      "Visor_Pollen"
-    ]
-  },
-  {
-    "item_id": "LTEHoliday2021Bundle",
-    "display_name": "Holiday Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2021Bundle.LTEHoliday2021Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Bow_Holiday",
-      "Palette_Character_Presents_Holiday",
-      "Visor_Ornament_Holiday"
-    ]
-  },
-  {
-    "item_id": "LTEHoliday2022Bundle",
-    "display_name": "Holiday Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2022Bundle.LTEHoliday2022Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Beanie",
-      "Mask_Scarf"
-    ]
-  },
-  {
-    "item_id": "LTEHoliday2023Bundle",
-    "display_name": "Holiday Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTEHoliday2023Bundle.LTEHoliday2023Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Holiday_Mistletoe",
-      "Palette_Character_Lights_Carbonated",
-      "Shiver"
-    ]
-  },
-  {
-    "item_id": "LTESpring2022Bundle",
-    "display_name": "Salvage Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTESpring2022Bundle.LTESpring2022Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Cable_Hair",
-      "Palette_Character_Scrapper_02"
-    ]
-  },
-  {
-    "item_id": "LTESpring2023Bundle",
-    "display_name": "Salvage Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LTESpring2023Bundle.LTESpring2023Bundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Cone_Traffic",
-      "Palette_Character_Scrapper_03",
-      "StopSign"
-    ]
-  },
-  {
-    "item_id": "LeekBundle",
-    "display_name": "Secret Leeks",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LeekBundle.LeekBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Leek",
-      "Palette_Character_Leek",
-      "Visor_Graphic_Leek"
-    ]
-  },
-  {
-    "item_id": "LunarBundle",
-    "display_name": "Lunar New Year Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/LunarBundle.LunarBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Lunar_Lantern",
-      "Palette_Character_Lunar_Scales",
-      "Visor_Lunar_Knot"
-    ]
-  },
-  {
-    "item_id": "PALBundle",
-    "display_name": "P.A.L. Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PALBundle.PALBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_PAL",
-      "Visor_PAL"
-    ]
-  },
-  {
-    "item_id": "PowerBundle",
-    "display_name": "Power Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PowerBundle.PowerBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Power",
-      "Visor_Occluded_Prime_Orange"
-    ]
-  },
-  {
-    "item_id": "PrideVisorBundle",
-    "display_name": "Pride Visors Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PrideVisorBundle.PrideVisorBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Visor_Pride_01",
-      "Visor_Pride_02",
-      "Visor_Pride_03",
-      "Visor_Pride_04",
-      "Visor_Pride_05",
-      "Visor_Pride_06",
-      "Visor_Pride_07"
-    ]
-  },
-  {
-    "item_id": "PrideVisorBundle2",
-    "display_name": "Pride Visors Bundle II",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PrideVisorBundle2.PrideVisorBundle2",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Visor_Pride_08",
-      "Visor_Pride_09"
-    ]
-  },
-  {
-    "item_id": "PunkBundle",
-    "display_name": "Gl!tchpunk",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/PunkBundle.PunkBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_PunkHawk",
-      "Mask_Xsmile",
-      "Palette_Character_Punk_Pattern"
-    ]
-  },
-  {
-    "item_id": "RecruitBundle",
-    "display_name": "Recruit Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/RecruitBundle.RecruitBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_AstroRecruit",
-      "Visor_OrbitalsLogo_Blue"
-    ]
-  },
-  {
-    "item_id": "RobotBundle",
-    "display_name": "Robot Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/RobotBundle.RobotBundle",
-    "origin": "store",
-    "default_price": 220,
-    "bundled_items": [
-      "Dance_Robot",
-      "RobotSuit",
-      "Visor_Emoji_Blue"
-    ]
-  },
-  {
-    "item_id": "SalvageBundle",
-    "display_name": "Salvage Throwback Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SalvageBundle.SalvageBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Scrapper",
-      "Mask_ScrapperVisor",
-      "Palette_Character_Scrapper"
-    ]
-  },
-  {
-    "item_id": "SnailBundle",
-    "display_name": "Snail Palette Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SnailBundle.SnailBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Snail_Atrox",
-      "Palette_Character_Snail_Calidor",
-      "Palette_Character_Snail_Desolo",
-      "Palette_Character_Snail_Glacio",
-      "Palette_Character_Snail_Novus",
-      "Palette_Character_Snail_Sylva",
-      "Palette_Character_Snail_Vesania"
-    ]
-  },
-  {
-    "item_id": "SnailFarmerBundle",
-    "display_name": "Snail Farmer",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SnailFarmerBundle.SnailFarmerBundle",
-    "origin": "store",
-    "default_price": 220,
-    "bundled_items": [
-      "BubbleSuit",
-      "Hat_Beanie"
-    ]
-  },
-  {
-    "item_id": "SpaceWizardBundle",
-    "display_name": "Tychomancy Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SpaceWizardBundle.SpaceWizardBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_ArmillarySphere",
-      "Mask_GoldenNose",
-      "Palette_Character_Wizard_Stars_2"
-    ]
-  },
-  {
-    "item_id": "SummerBundle",
-    "display_name": "Summer Sun Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/SummerBundle.SummerBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Sunrise",
-      "Palette_Character_Sunset",
-      "Visor_Sunrise",
-      "Visor_Sunset"
-    ]
-  },
-  {
-    "item_id": "ToadstoolBundle",
-    "display_name": "Funguy Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/ToadstoolBundle.ToadstoolBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Toadstool",
-      "Palette_Character_Toadstool",
-      "Visor_Toadstool"
-    ]
-  },
-  {
-    "item_id": "TunicBundle",
-    "display_name": "Tunic Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/TunicBundle.TunicBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Palette_Character_Tunic",
-      "Visor_Gemstone_Cut_Green"
-    ]
-  },
-  {
-    "item_id": "VampireBundle",
-    "display_name": "D-sanguine-8",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VampireBundle.VampireBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Vampire",
-      "Palette_Character_Vampire",
-      "Visor_Vampire"
-    ]
-  },
-  {
-    "item_id": "VinylRecordBundle",
-    "display_name": "Wip",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VinylRecordBundle.VinylRecordBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Headphones_Lofi"
-    ]
-  },
-  {
-    "item_id": "VisorsBundle",
-    "display_name": "Visors Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/VisorsBundle.VisorsBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Visor_Graphic_A_Globe",
-      "Visor_Graphic_Exo_Logo",
-      "Visor_Graphic_SES_Logo",
-      "Visor_Graphic_Ship_Emblem"
-    ]
-  },
-  {
-    "item_id": "WesternBundle",
-    "display_name": "Pard'ner Pack",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/WesternBundle.WesternBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "FingerGuns",
-      "Hat_Cowboy_1",
-      "Hat_Cowboy_2",
-      "Mask_Bandana"
-    ]
-  },
-  {
-    "item_id": "WizardBundle",
-    "display_name": "Astromancy Bundle",
-    "item_class": "bundle",
-    "asset_path": "/Game/Globals/CharacterCustomization/Bundles/WizardBundle.WizardBundle",
-    "origin": "store",
-    "default_price": 160,
-    "bundled_items": [
-      "Hat_Wizard",
-      "Palette_Character_Wizard_Stars",
-      "Visor_Wizard"
-    ]
   },
   {
     "item_id": "PhotoFilter_BlueSepia",

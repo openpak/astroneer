@@ -11,8 +11,14 @@ import (
 
 func TestCatalogEmbeddedAndBundleExpansion(t *testing.T) {
 	cat := loadAstroCatalog()
-	if len(cat.items) != 600 {
-		t.Fatalf("catalog items = %d, want 600", len(cat.items))
+	if len(cat.items) != 605 {
+		t.Fatalf("catalog items = %d, want 605", len(cat.items))
+	}
+	if p := cat.byID["Palette_Character_Anniversary_1"]; p == nil || !strings.HasSuffix(p.AssetPath, ".Palette_Character_Anniversary_1") {
+		t.Fatalf("Palette_Character_Anniversary_1 asset_path = %+v, want .Palette_Character_Anniversary_1 suffix", p)
+	}
+	if b10 := cat.byID["10yrAnniBundle"]; b10 == nil || len(b10.BundledItems) != 3 {
+		t.Fatalf("10yrAnniBundle = %+v, want 3 bundled items", b10)
 	}
 	b, ok := cat.byID["BoxBotBundle"]
 	if !ok {
