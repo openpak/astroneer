@@ -43,20 +43,22 @@ type playfabStub struct {
 	target   *url.URL
 	key      []byte // per-boot HMAC key for local tokens
 	now      func() time.Time
-	nx       *nxIdentityClient
-	rewards  *rewardsClient
-	catalog  *astroCatalog
-	userData *userDataStore
+	nx           *nxIdentityClient
+	rewards      *rewardsClient
+	achievements achievementsSink
+	catalog      *astroCatalog
+	userData     *userDataStore
 }
 
 func newPlayFabStub(cfg *Config) *playfabStub {
 	s := &playfabStub{
-		titleID:  cfg.TitleID,
-		now:      time.Now,
-		nx:       newNXIdentityClient(cfg.NXInternalURL, cfg.NXInternalKey),
-		rewards:  newRewardsClient(cfg.RewardsURL, cfg.RewardsKey, cfg.RewardsGame),
-		catalog:  loadAstroCatalog(),
-		userData: newUserDataStore(cfg.StateDir),
+		titleID:      cfg.TitleID,
+		now:          time.Now,
+		nx:           newNXIdentityClient(cfg.NXInternalURL, cfg.NXInternalKey),
+		rewards:      newRewardsClient(cfg.RewardsURL, cfg.RewardsKey, cfg.RewardsGame),
+		achievements: newAchievementsClient(cfg.AchievementsAddr, cfg.AchievementsKey),
+		catalog:      loadAstroCatalog(),
+		userData:     newUserDataStore(cfg.StateDir),
 	}
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
@@ -160,7 +162,7 @@ func (s *playfabStub) serveLocal(w http.ResponseWriter, r *http.Request) {
 	case "/Authentication/GetEntityToken":
 		s.entityToken(rec, r)
 	case "/Event/WriteEvents", "/Event/WriteTelemetryEvents":
-		s.staticData(rec, r, map[string]any{"AssignedEventIds": []string{}})
+		s.writeEvents(rec, r)
 	case "/Client/WritePlayerEvent", "/Client/WriteTitleEvent":
 		s.writePlayerEvent(rec, r)
 	default:
@@ -771,15 +773,70 @@ func (s *playfabStub) redeemCoupon(w http.ResponseWriter, r *http.Request) {
 
 func (s *playfabStub) writePlayerEvent(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		EventName string `json:"EventName"`
+		EventName string         `json:"EventName"`
+		Body      map[string]any `json:"Body"`
 	}
 	if !playfabDecode(w, r, &in) {
 		return
 	}
 	if in.EventName != "" {
 		log.Printf("[astroneer] playfab event=%q", in.EventName)
+		low := strings.ToLower(in.EventName)
+		if strings.Contains(low, "achievement") || strings.Contains(low, "trophy") {
+			if cred, ok := s.credentialFromTicket(r); ok && cred.AccountID != "" {
+				items := extractAstroneerAchievements(in.Body)
+				if len(items) == 0 {
+					items = []astroAchievement{{ID: in.EventName, Name: humanizeAchievementID(in.EventName)}}
+				}
+				s.recordAchievements(r.Context(), cred.AccountID, items)
+			}
+		}
 	}
 	playfabSuccess(w, map[string]any{"EventId": ""})
+}
+
+func (s *playfabStub) writeEvents(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Events []struct {
+			Name    string         `json:"Name"`
+			Payload map[string]any `json:"Payload"`
+		} `json:"Events"`
+	}
+	if !playfabDecodeOptional(w, r, &in) {
+		return
+	}
+	if len(in.Events) > 0 {
+		cred, ok := s.verify(r.Header.Get("X-EntityToken"), "entity", s.now())
+		if !ok {
+			cred, ok = s.credentialFromTicket(r)
+		}
+		if ok && cred.AccountID != "" {
+			var items []astroAchievement
+			for _, ev := range in.Events {
+				low := strings.ToLower(ev.Name)
+				if strings.Contains(low, "achievement") || strings.Contains(low, "trophy") {
+					extracted := extractAstroneerAchievements(ev.Payload)
+					if len(extracted) == 0 && ev.Name != "" {
+						extracted = []astroAchievement{{ID: ev.Name, Name: humanizeAchievementID(ev.Name)}}
+					}
+					items = append(items, extracted...)
+				}
+			}
+			if len(items) > 0 {
+				s.recordAchievements(r.Context(), cred.AccountID, items)
+			}
+		}
+	}
+	playfabSuccess(w, map[string]any{"AssignedEventIds": []string{}})
+}
+
+func (s *playfabStub) recordAchievements(ctx context.Context, accountID string, items []astroAchievement) {
+	if s.achievements == nil || accountID == "" || len(items) == 0 {
+		return
+	}
+	if err := s.achievements.Record(ctx, s.titleID, accountID, items, s.now()); err != nil {
+		log.Printf("[astroneer] achievements record failed: %v", err)
+	}
 }
 
 func (s *playfabStub) staticData(w http.ResponseWriter, r *http.Request, data map[string]any) {
@@ -809,7 +866,17 @@ func (s *playfabStub) executeCloudScript(w http.ResponseWriter, r *http.Request)
 		result = map[string]any{"itemsMarkedSeen": []any{}}
 	case "markItemsUnseen":
 		result = map[string]any{"itemsRemoved": []any{}}
-	case "runPostLoginHooks", "updateDlcTags", "validateOwnedEntitledDlcItems", "grantAchievementRewards", "grantItems":
+	case "grantAchievementRewards":
+		result = map[string]any{}
+		if cred, ok := s.credentialFromTicket(r); ok && cred.AccountID != "" {
+			items := extractAstroneerAchievements(in.FunctionParameter)
+			if len(items) > 0 {
+				s.recordAchievements(r.Context(), cred.AccountID, items)
+			} else if len(in.FunctionParameter) > 0 {
+				log.Printf("[astroneer] grantAchievementRewards unrecognized param keys=%v", sortedKeys(in.FunctionParameter))
+			}
+		}
+	case "runPostLoginHooks", "updateDlcTags", "validateOwnedEntitledDlcItems", "grantItems":
 		result = map[string]any{}
 	default:
 		log.Printf("[astroneer] playfab CloudScript FunctionName=%q (empty success)", in.FunctionName)

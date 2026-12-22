@@ -78,6 +78,11 @@ for the registration handoff.
   - `GetUserData` / `UpdateUserData` persist per-player customization, outfits,
     emotes, and seen-item state to `ASTRONEER_STATE_DIR/userdata.json` and
     support account erasure via `DELETE /internal/accounts/{id}/data`.
+  - Achievements: when `ASTRONEER_ACHIEVEMENTS_ADDR` and `ASTRONEER_ACHIEVEMENTS_KEY`
+    (or `ACHIEVEMENTS_INTERNAL_KEY`) are configured, `ExecuteCloudScript`
+    `grantAchievementRewards` and achievement player/telemetry events record
+    idempotent unlocks in OpenPak's neutral `achievements` core (`network = "switch"`,
+    title `0100E63013E60000`).
 
 ## What is not here
 

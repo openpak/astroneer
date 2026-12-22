@@ -33,9 +33,16 @@ func loadFlags() *Config {
 		"shared secret for OpenPak Rewards adapter routes (env REWARDS_EVENTS_KEY / _FILE)")
 	flag.StringVar(&cfg.RewardsGame, "rewards-game", envOr("ASTRONEER_REWARDS_GAME", "astroneer"),
 		"OpenPak Rewards game slug for ASTRONEER cosmetics (env ASTRONEER_REWARDS_GAME)")
+	flag.StringVar(&cfg.AchievementsAddr, "achievements-addr", envOr("ASTRONEER_ACHIEVEMENTS_ADDR", ""),
+		"optional OpenPak achievements core gRPC address (env ASTRONEER_ACHIEVEMENTS_ADDR)")
+	flag.StringVar(&cfg.AchievementsKey, "achievements-key", readSecretEnv("ASTRONEER_ACHIEVEMENTS_KEY", "ASTRONEER_ACHIEVEMENTS_KEY_FILE"),
+		"shared secret for OpenPak achievements core (env ASTRONEER_ACHIEVEMENTS_KEY / _FILE, fallback ACHIEVEMENTS_INTERNAL_KEY)")
 	flag.StringVar(&cfg.StateDir, "state-dir", envOr("ASTRONEER_STATE_DIR", ""),
 		"optional state directory for persisted PlayFab UserData (env ASTRONEER_STATE_DIR)")
 	flag.Parse()
+	if cfg.AchievementsKey == "" {
+		cfg.AchievementsKey = readSecretEnv("ACHIEVEMENTS_INTERNAL_KEY", "ACHIEVEMENTS_INTERNAL_KEY_FILE")
+	}
 	cfg.PlayFabURL = strings.TrimRight(cfg.PlayFabURL, "/")
 	cfg.NXInternalURL = strings.TrimRight(cfg.NXInternalURL, "/")
 	cfg.RewardsURL = strings.TrimRight(cfg.RewardsURL, "/")

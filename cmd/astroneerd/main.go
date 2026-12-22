@@ -30,10 +30,12 @@ type Config struct {
 	TitleID       string // Switch title ID this service answers for
 	NXInternalURL string // nx-baas internal API URL for NSA token verification
 	NXInternalKey string // shared secret for nx-baas internal API
-	RewardsURL    string // OpenPak Rewards base URL
-	RewardsKey    string // OpenPak Rewards X-Internal-Key
-	RewardsGame   string // OpenPak Rewards game slug ("astroneer")
-	StateDir      string // optional state directory for persisted UserData
+	RewardsURL       string // OpenPak Rewards base URL
+	RewardsKey       string // OpenPak Rewards X-Internal-Key
+	RewardsGame      string // OpenPak Rewards game slug ("astroneer")
+	AchievementsAddr string // optional OpenPak achievements core gRPC address
+	AchievementsKey  string // OpenPak achievements core internal key
+	StateDir         string // optional state directory for persisted UserData
 }
 
 func main() {

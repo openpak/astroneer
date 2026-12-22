@@ -38,6 +38,8 @@ GOWORK=off go build -o astroneerd ./cmd/astroneerd
 | `-rewards-url` / `REWARDS_EVENTS_URL` | OpenPak Rewards base URL (`http://openpak-rewards:20180`) |
 | `-rewards-key` / `REWARDS_EVENTS_KEY` (`_FILE`) | OpenPak Rewards adapter `X-Internal-Key` |
 | `-rewards-game` / `ASTRONEER_REWARDS_GAME` | OpenPak Rewards game slug (`astroneer`) |
+| `-achievements-addr` / `ASTRONEER_ACHIEVEMENTS_ADDR` | optional OpenPak achievements core gRPC address (`openpak-achievements:20221`) |
+| `-achievements-key` / `ASTRONEER_ACHIEVEMENTS_KEY` (`_FILE`) | achievements core internal key (falls back to `ACHIEVEMENTS_INTERNAL_KEY`) |
 | `-state-dir` / `ASTRONEER_STATE_DIR` | state directory for persisted PlayFab `UserData` (`/app/state`) |
 
 ## Docs
